@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "A11y Motion Guard",
+  "description": "On every component or CSS save, verify new animation respects prefers-reduced-motion and the effect budget.",
+  "version": "1",
+  "when": {
+    "type": "fileSaved",
+    "patterns": ["src/components/**/*.tsx", "src/app/globals.css", "src/lib/audio/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A UI, CSS or audio file was just saved. Apply .kiro/steering/ui-wow-and-a11y.md to it.\n\n1. Reduced motion: every new CSS animation, transition, canvas loop or requestAnimationFrame loop must be disabled or made static under prefers-reduced-motion (use prefersReducedMotion() from src/components/ui/motion.ts for JS, an @media (prefers-reduced-motion: reduce) block for CSS). Fix any gap.\n\n2. Effect budget: at most one full-screen canvas effect runs at a time, particle counts stay bounded, loops stop on unmount, and nothing animates by default on text that must be read.\n\n3. Audio: any new sound is a procedural recipe in src/lib/audio with an envelope, added to the SfxName union and the exhaustive switch, and it respects the mute toggle. No audio files.\n\n4. Icons come from lucide-react only, and text keeps WCAG AA contrast on the dark palette.\n\n5. Run `npm run lint` and `npx tsc --noEmit`. Report a short pass or fail list for checks 1 to 5 and fix failures at the cause."
+  }
+}

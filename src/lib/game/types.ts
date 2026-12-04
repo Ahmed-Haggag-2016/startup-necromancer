@@ -355,4 +355,5 @@ export type SfxName =
   | "critical"
   | "defeat"
   | "uiClick"
-  | "summon";
+  | "summon"
+  | "resurrect";

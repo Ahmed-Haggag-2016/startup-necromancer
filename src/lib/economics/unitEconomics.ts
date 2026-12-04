@@ -1,3 +1,4 @@
+// NOTE: tools/necromancer-mcp/server.mjs mirrors these formulas; update it and its test when they change.
 import { MIN_CHURN, NO_CAC_RATIO } from "./constants";
 
 export function clamp(value: number, min: number, max: number): number {

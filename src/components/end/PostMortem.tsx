@@ -12,6 +12,7 @@ import { PILLARS, type GameState, type Pillar, type RunOutcome, type TurnResult 
 import { PILLAR_LABELS, weakestPillar } from "@/lib/game/xp";
 import { PILLAR_XP_MAX } from "@/data/ranks";
 import { FounderCard } from "./FounderCard";
+import { ShareCardButton } from "./ShareCardButton";
 import { RunChart } from "./RunChart";
 
 export interface PostMortemProps {
@@ -47,6 +48,21 @@ export function turningPoints(history: readonly TurnResult[], startCash: number)
     delta: t.venture.cash - (i === 0 ? startCash : history[i - 1].venture.cash),
   }));
   return [...swings].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 3);
+}
+
+/** Three takeaways drawn from the run: a Founder Rule, the weakest pillar tip and the closing unit economics. */
+export function lessonsLearned(state: GameState): readonly string[] {
+  const out: string[] = [];
+  const top = turningPoints(state.history, state.startCash)[0];
+  const event = top ? getEvent(top.turn.eventId) : undefined;
+  const card = event ? getCard(event.cardId) : undefined;
+  if (card) out.push(`${card.title}: ${card.rule}`);
+  out.push(TIPS[weakestPillar(state.xp)]);
+  const last = state.history[state.history.length - 1];
+  if (last) {
+    out.push(`You closed at ${last.metrics.ltvToCac.toFixed(1)}:1 LTV:CAC with ${(last.metrics.churn * 100).toFixed(1)}% churn. Aim for 3:1 or better.`);
+  }
+  return out.slice(0, 3);
 }
 
 export function PostMortem({ state, outcome, onReplay }: PostMortemProps) {
@@ -102,6 +118,12 @@ export function PostMortem({ state, outcome, onReplay }: PostMortemProps) {
               })}
             </ul>
           </Tablet>
+          <Tablet aria-label="Lessons learned">
+            <h3 className="font-display text-2xl text-amber-200">Lessons Learned</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-200">
+              {lessonsLearned(state).map((l) => <li key={l}>{l}</li>)}
+            </ul>
+          </Tablet>
           <Tablet aria-label="Business IQ breakdown">
             <h3 className="font-display text-2xl text-amber-200">Business IQ Breakdown</h3>
             <ul className="mt-2 space-y-2">
@@ -122,8 +144,9 @@ export function PostMortem({ state, outcome, onReplay }: PostMortemProps) {
         </div>
         <div className="space-y-4">
           <FounderCard state={state} outcome={outcome} />
+          <ShareCardButton state={state} outcome={outcome} />
           <button type="button" onClick={onReplay} className={`${BTN_GOLD} w-full`}>
-            <RotateCcw size={16} aria-hidden /> Resurrect Another Venture
+            <RotateCcw size={16} aria-hidden /> Resurrect Again With a Different Class
           </button>
         </div>
       </div>

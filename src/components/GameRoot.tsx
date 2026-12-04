@@ -11,6 +11,8 @@ import { KnowledgeCheck } from "@/components/stage/KnowledgeCheck";
 import { MonthReport } from "@/components/stage/MonthReport";
 import { PlanningOverview } from "@/components/stage/PlanningOverview";
 import { StartScreen } from "@/components/start/StartScreen";
+import { AmbientCanvas } from "@/components/ui/AmbientCanvas";
+import { ShortcutsOverlay } from "@/components/ui/ShortcutsOverlay";
 import { ShakeLayer } from "@/components/ui/ShakeLayer";
 import { getBoss, bossForMonth } from "@/data/bosses";
 import { unlockAudio } from "@/lib/audio";
@@ -19,6 +21,7 @@ import { quizForMonth } from "@/data/quiz";
 import { explainTurn } from "@/lib/game/explain";
 import { createVenture, initialState, reducer } from "@/lib/game/reducer";
 import { resolveTurn } from "@/lib/game/resolveTurn";
+import { shortcutAction } from "@/lib/game/shortcuts";
 import {
   clearSave,
   loadCodex,
@@ -62,9 +65,11 @@ export function GameRoot() {
   const [saved, setSaved] = useState<GameState | null>(null);
   const [codex, setCodex] = useState<CodexState>({ cards: [], relics: [] });
   const [codexOpen, setCodexOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
 
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
   const triggerShake = useCallback(() => setShake((n) => n + 1), []);
 
   // Load save and codex once on mount.
@@ -72,6 +77,20 @@ export function GameRoot() {
     setSaved(loadSave());
     setCodex(loadCodex());
   }, []);
+
+  // Global shortcuts: ? for help, C for the Codex. Ignored while typing or with modifiers.
+  const phaseKind = state.phase.kind;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      const t = e.target;
+      const typing = t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+      const action = shortcutAction(e, { typing, helpOpen, codexOpen, onStart: phaseKind === "start" });
+      if (action === "toggleHelp") setHelpOpen((o) => !o);
+      else if (action === "toggleCodex") setCodexOpen((o) => !o);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [helpOpen, codexOpen, phaseKind]);
 
   // Unlock Web Audio on the first user gesture.
   useEffect(() => {
@@ -125,6 +144,7 @@ export function GameRoot() {
   if (phase.kind === "start") {
     return (
       <>
+        <AmbientCanvas />
         <StartScreen
           mode={state.mode}
           hasSave={saved !== null}
@@ -132,6 +152,7 @@ export function GameRoot() {
           onDemo={() => dispatch({ kind: "START_DEMO" })}
           onContinue={() => saved && dispatch({ kind: "CONTINUE", state: saved })}
         />
+        <ShortcutsOverlay open={helpOpen} onClose={closeHelp} />
         <div aria-live="polite" className="sr-only">{announcement}</div>
       </>
     );
@@ -206,12 +227,14 @@ export function GameRoot() {
 
   return (
     <ShakeLayer trigger={shake} className="min-h-screen">
+      <AmbientCanvas />
       <TopBar state={state} onOpenCodex={() => setCodexOpen(true)} onToggleGuided={() => dispatch({ kind: "SET_GUIDED", guided: !state.guided })} onSkipToBoss={() => dispatch({ kind: "SKIP_TO_BOSS" })} />
       <main className={`mx-auto grid max-w-7xl gap-4 p-4 ${showDeck ? "lg:grid-cols-[22rem_1fr]" : ""}`}>
         {showDeck ? <CommandDeck key={state.month} state={state} busy={busy} onResolve={onResolve} /> : null}
         <div className="min-w-0">{stage}</div>
       </main>
       <CodexDrawer open={codexOpen} onClose={() => setCodexOpen(false)} codex={codexView} xp={state.xp} />
+      <ShortcutsOverlay open={helpOpen} onClose={closeHelp} />
       <div aria-live="polite" className="sr-only">{announcement}</div>
     </ShakeLayer>
   );

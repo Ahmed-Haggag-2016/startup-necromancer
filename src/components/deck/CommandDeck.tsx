@@ -9,6 +9,7 @@ import { advisorGuide, effectiveStage, type GuideTarget } from "@/lib/game/guide
 import { drawRituals } from "@/lib/game/rituals";
 import type { Allocation, GameState, RitualId, TurnDecision } from "@/lib/game/types";
 import { AdvisorWhisper } from "./AdvisorWhisper";
+import { CoachChip } from "./CoachChip";
 import { ManaDistributor } from "./ManaDistributor";
 import { PricingSlider } from "./PricingSlider";
 import { RitualCards } from "./RitualCards";
@@ -43,6 +44,7 @@ export function CommandDeck({ state, busy, onResolve }: CommandDeckProps) {
           <h2 className="font-display text-2xl text-emerald-300">Command Deck</h2>
           <span className="rounded border border-amber-600/60 px-2 py-0.5 text-sm tabular-nums text-amber-200">Month {state.month} / 12</span>
         </div>
+        <CoachChip venture={state.venture} last={state.history.length > 0 ? state.history[state.history.length - 1].metrics : null} />
         <PricingSlider
           venture={state.venture}
           price={price}

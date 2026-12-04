@@ -207,3 +207,32 @@ EARS patterns used: **Ubiquitous** (The system shall), **Event-driven** (WHEN ..
 3. A correct answer awards XP to the question's Business IQ pillar once. Answered and skipped checks are saved. Saves without the `quiz` field load with an empty list.
 4. A "Skip to Boss" button appears in the top bar while planning a month that ends in a Boardroom Boss Battle. It resolves that month with the balanced default plan and opens the boss intro. Quick Judge Demo plus Skip to Boss reaches the month 3 boss in 2 clicks.
 5. Economics formulas are unchanged.
+
+## Requirement 14: Wow Visuals and Audio
+
+**User Story:** As a judge, I want key moments to feel dramatic without hurting readability or accessibility.
+
+1. An ambient ember canvas runs behind calm screens. A soul-burst effect plays on ritual casts, a shard burst on relic loot, and a resurrection effect with a rising chord (`resurrect` SFX) on boss victory or recovery.
+2. The HUD shows a heartbeat lifeline whose pace reflects runway.
+3. At most one full-screen canvas effect runs at a time, particle counts are bounded, and loops stop on unmount.
+4. WHEN the user prefers reduced motion, no canvas loop starts and CSS animations are removed or static. Canvas content is `aria-hidden`.
+5. All sound is procedural Web Audio and respects the mute toggle. Economics formulas are unchanged.
+
+## Requirement 15: Next-Move Coach, Share Card and Simpler Start
+
+**User Story:** As a new player, I want one clear suggestion, an easy start and a card I can share.
+
+1. A coach chip above the Command Deck gives one plain-English next move derived from current vitals (`coach.ts`, pure and deterministic).
+2. The start screen leads with one primary action and keeps secondary options collapsed.
+3. A `?` shortcuts overlay lists keyboard controls, traps focus, closes on Escape and returns focus.
+4. The Post-Mortem shows lessons learned from the run, and a button saves the Founder Card as an image generated on a canvas (`cardImage.ts`), with no network use.
+
+## Requirement 16: Kiro Tooling for Judges
+
+**User Story:** As a maintainer, I want the Kiro workflow reproducible and the economics checkable by the agent.
+
+1. A dependency-free stdio MCP server in `tools/necromancer-mcp/server.mjs` answers `initialize`, `tools/list` and `tools/call` for `ltv`, `cac_ratio`, `runway` and `price_elasticity`, and is registered in `.kiro/settings/mcp.json`.
+2. Its results SHALL match `src/lib/economics`, verified by a test that runs in `npm test`. Invalid input returns a tool error, never a crash.
+3. A second hook (`a11y-motion-guard`) checks reduced-motion, effect budget and audio rules on UI saves.
+4. A steering doc `ui-wow-and-a11y.md` documents the effect budget and the reduced-motion rule for `src/components/**`.
+5. The README "How We Used Kiro" section documents specs, steering, hooks, MCP, vibe coding and hackathon category mapping.

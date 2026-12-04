@@ -59,6 +59,14 @@ export const SFX_RECIPES: Readonly<Record<SfxName, (out: Out, opts: SfxOpts) => 
     tone(out, { type: "sawtooth", freq: 110, freqEnd: 440, start: 0, dur: 0.5, gain: 0.1 });
     noise(out, { start: 0, dur: 0.5, gain: 0.1, filterType: "bandpass", freq: 600, q: 0.7 });
   },
+  resurrect: (out, opts) => {
+    // Rising minor-to-major chord with a low swell. Brighter with higher intensity.
+    const bright = Math.min(1, Math.max(0, (opts.intensity ?? 0.5)));
+    const chord = [110, 164.81, 196, 246.94, 329.63];
+    chord.forEach((f, i) => tone(out, { type: "sine", freq: f, freqEnd: f * 1.5, start: i * 0.09, dur: 0.9, gain: 0.14 + bright * 0.05, attack: 0.05 }));
+    tone(out, { type: "sawtooth", freq: 55, freqEnd: 220, start: 0, dur: 0.7, gain: 0.12, filter: { type: "lowpass", freq: 500, freqEnd: 2400 } });
+    noise(out, { start: 0.4, dur: 0.5, gain: 0.06 + bright * 0.06, filterType: "highpass", freq: 4000 });
+  },
 };
 
 export function runSfx(name: SfxName, out: Out, opts: SfxOpts): void {
@@ -73,6 +81,7 @@ export function runSfx(name: SfxName, out: Out, opts: SfxOpts): void {
     case "defeat":
     case "uiClick":
     case "summon":
+    case "resurrect":
       SFX_RECIPES[name](out, opts);
       return;
     default:

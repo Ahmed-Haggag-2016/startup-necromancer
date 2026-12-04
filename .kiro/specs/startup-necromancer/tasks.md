@@ -102,3 +102,18 @@ Sequential checklist. Each task leaves the repo building. Gate after every task 
   - [x] 16.2 `quiz.ts`, `GameState.quiz`, `QUIZ_ANSWER` and `QUIZ_SKIP`, save validation with backwards compatibility, tests.
   - [x] 16.3 `KnowledgeCheck.tsx` wired into `GameRoot.tsx` for Guided Mode at months 3 and 6.
   - [x] 16.4 `SKIP_TO_BOSS` action and top bar button, tests.
+
+- [x] 17. Wow Visuals and Audio (Requirement 14)
+  - [x] 17.1 Ambient embers, soul-burst, shard burst and resurrection canvas effects gated by `prefersReducedMotion()`.
+  - [x] 17.2 `resurrect` SFX recipe and heartbeat HUD lifeline.
+  - [x] 17.3 Render tests for the new components.
+
+- [x] 18. Coach, Share Card and Simpler Start (Requirement 15)
+  - [x] 18.1 `coach.ts` with tests and `CoachChip` in the Command Deck.
+  - [x] 18.2 `cardImage.ts` and `ShareCardButton`, lessons learned in `PostMortem`.
+  - [x] 18.3 Simpler `StartScreen` and the `?` `ShortcutsOverlay`.
+
+- [x] 19. Kiro Tooling for Judges (Requirement 16)
+  - [x] 19.1 `tools/necromancer-mcp/server.mjs`, `server.test.ts` and the vitest include pattern.
+  - [x] 19.2 `.kiro/settings/mcp.json`, `a11y-motion-guard` hook and `ui-wow-and-a11y.md` steering.
+  - [x] 19.3 README "How We Used Kiro", category mapping and updated how-to-play.
