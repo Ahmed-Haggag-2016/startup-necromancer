@@ -22,10 +22,10 @@ export function AdvisorWhisper({ text, expression = "calm" }: AdvisorWhisperProp
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start gap-3 rounded-lg border border-emerald-500/70 bg-gradient-to-r from-emerald-950 to-stone-900 p-3 shadow-[0_0_18px_rgba(16,185,129,0.3)]"
+      className="flex flex-col items-center gap-3 rounded-lg border border-emerald-500/70 bg-gradient-to-r from-emerald-950 to-stone-900 p-3 sm:flex-row sm:items-start shadow-[0_0_18px_rgba(16,185,129,0.3)]"
     >
       <div className="shrink-0 text-center">
-        <CharacterPortrait character="founder" expression={expression} size={76} />
+        <CharacterPortrait character="founder" expression={expression} size={132} className="h-auto max-w-[40vw]" />
         <div data-testid="founder-mood" className="text-[10px] font-bold uppercase tracking-widest text-emerald-200">{MOOD[expression]}</div>
       </div>
       <div>

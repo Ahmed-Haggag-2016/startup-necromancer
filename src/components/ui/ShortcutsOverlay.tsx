@@ -7,6 +7,7 @@ import { BTN_GHOST } from "./styles";
 export const SHORTCUTS: ReadonlyArray<readonly [string, string]> = [
   ["?", "Open or close this list"],
   ["C", "Open or close the Codex of Mastery"],
+  ["D", "Open or close the Director panel (Full Sandbox and demo)"],
   ["Tab / Shift+Tab", "Move between controls"],
   ["Enter / Space", "Activate the focused button or choice"],
   ["Arrow keys", "Move sliders and knowledge-check choices"],

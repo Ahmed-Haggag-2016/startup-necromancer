@@ -5,6 +5,7 @@ import { TopBar } from "@/components/hud/TopBar";
 import { CommandDeck } from "@/components/deck/CommandDeck";
 import { BossBattle } from "@/components/boss/BossBattle";
 import { CodexDrawer } from "@/components/codex/CodexDrawer";
+import { DirectorPanel } from "@/components/hud/DirectorPanel";
 import { PostMortem } from "@/components/end/PostMortem";
 import { EventModal } from "@/components/stage/EventModal";
 import { KnowledgeCheck } from "@/components/stage/KnowledgeCheck";
@@ -21,7 +22,7 @@ import { quizForMonth } from "@/data/quiz";
 import { explainTurn } from "@/lib/game/explain";
 import { createVenture, initialState, reducer } from "@/lib/game/reducer";
 import { resolveTurn } from "@/lib/game/resolveTurn";
-import { canOpenCodex, shortcutAction } from "@/lib/game/shortcuts";
+import { canOpenCodex, directorAvailable, shortcutAction } from "@/lib/game/shortcuts";
 import {
   clearSave,
   loadCodex,
@@ -66,9 +67,12 @@ export function GameRoot() {
   const [codex, setCodex] = useState<CodexState>({ cards: [], relics: [] });
   const [codexOpen, setCodexOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [directorOpen, setDirectorOpen] = useState(false);
+  const [schemePulse, setSchemePulse] = useState(0);
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
 
+  const closeDirector = useCallback(() => setDirectorOpen(false), []);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
   const triggerShake = useCallback(() => setShake((n) => n + 1), []);
 
@@ -80,17 +84,19 @@ export function GameRoot() {
 
   // Global shortcuts: ? for help, C for the Codex. Ignored while typing or with modifiers.
   const phaseKind = state.phase.kind;
+  const canDirect = directorAvailable(state);
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       const t = e.target;
       const typing = t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
-      const action = shortcutAction(e, { typing, helpOpen, codexOpen, onStart: phaseKind === "start" });
+      const action = shortcutAction(e, { typing, helpOpen, codexOpen, onStart: phaseKind === "start", directorAvailable: canDirect });
       if (action === "toggleHelp") setHelpOpen((o) => !o);
       else if (action === "toggleCodex") setCodexOpen((o) => !o);
+      else if (action === "toggleDirector") setDirectorOpen((o) => !o);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [helpOpen, codexOpen, phaseKind]);
+  }, [helpOpen, codexOpen, phaseKind, canDirect]);
 
   // Unlock Web Audio on the first user gesture.
   useEffect(() => {
@@ -228,11 +234,20 @@ export function GameRoot() {
   return (
     <ShakeLayer trigger={shake} className="min-h-screen">
       <AmbientCanvas />
-      <TopBar state={state} codexBlocked={!canOpenCodex({ helpOpen, onStart: false })} onOpenCodex={() => { if (canOpenCodex({ helpOpen, onStart: false })) setCodexOpen(true); }} onToggleGuided={() => dispatch({ kind: "SET_GUIDED", guided: !state.guided })} onSkipToBoss={() => dispatch({ kind: "SKIP_TO_BOSS" })} />
+      <TopBar state={state} codexBlocked={!canOpenCodex({ helpOpen, onStart: false })} onOpenCodex={() => { if (canOpenCodex({ helpOpen, onStart: false })) setCodexOpen(true); }} onToggleGuided={() => dispatch({ kind: "SET_GUIDED", guided: !state.guided })} onSkipToBoss={() => dispatch({ kind: "SKIP_TO_BOSS" })} onToggleDirector={() => setDirectorOpen((o) => !o)} directorOpen={directorOpen && canDirect} />
       <main className={`mx-auto grid max-w-7xl gap-4 p-4 ${showDeck ? "lg:grid-cols-[22rem_1fr]" : ""}`}>
-        {showDeck ? <CommandDeck key={state.month} state={state} busy={busy} onResolve={onResolve} /> : null}
+        {showDeck ? <CommandDeck key={state.month} state={state} busy={busy} onResolve={onResolve} schemePulse={schemePulse} /> : null}
         <div className="min-w-0">{stage}</div>
       </main>
+      {directorOpen && canDirect ? (
+        <DirectorPanel
+          state={state}
+          onClose={closeDirector}
+          onJump={() => dispatch({ kind: "JUMP_TO_BOSS" })}
+          onScenario={(scenario) => dispatch({ kind: "APPLY_SCENARIO", scenario })}
+          onScheme={() => setSchemePulse((n) => n + 1)}
+        />
+      ) : null}
       <CodexDrawer open={codexOpen} onClose={() => setCodexOpen(false)} codex={codexView} xp={state.xp} />
       <ShortcutsOverlay open={helpOpen} onClose={closeHelp} />
       <div aria-live="polite" className="sr-only">{announcement}</div>

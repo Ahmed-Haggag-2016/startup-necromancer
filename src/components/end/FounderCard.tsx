@@ -26,7 +26,7 @@ export function FounderCard({ state, outcome }: { readonly state: GameState; rea
         <span>{a.rarity}</span>
       </div>
       <div className="mt-1 flex justify-center rounded bg-gradient-to-b from-stone-900 to-zinc-950 py-1">
-        <CharacterPortrait character="founder" expression={founderCardExpression(outcome)} size={84} />
+        <CharacterPortrait character="founder" expression={founderCardExpression(outcome)} size={120} />
       </div>
       <h3 className="font-display mt-2 text-2xl leading-tight">{a.name}</h3>
       <p className="mt-1 text-xs italic">{a.blurb}</p>

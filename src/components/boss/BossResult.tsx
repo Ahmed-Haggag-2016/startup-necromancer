@@ -47,7 +47,7 @@ export function BossResult({ boss, outcome, isFinal, onContinue }: BossResultPro
       )}
       <div className="flex items-center gap-4">
         <div className="shrink-0 text-center">
-          <CharacterPortrait character={boss.id} expression={face} size={128} />
+          <CharacterPortrait character={boss.id} expression={face} size={208} className="h-auto max-w-[36vw]" />
           <div data-testid="boss-result-mood" className="text-[10px] font-bold uppercase tracking-widest text-stone-300">{face}</div>
         </div>
         <div>

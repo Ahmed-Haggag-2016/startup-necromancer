@@ -45,7 +45,7 @@ export function EventModal({ turn, bossNext, onShake, onContinue }: EventModalPr
     <Tablet className="space-y-4" aria-label="Market Lich event">
       <div className={`flex items-center gap-4 rounded border p-3 ${event.crisis ? "border-red-700 bg-red-950/40" : "border-emerald-700 bg-emerald-950/30"}`}>
         <div className="shrink-0 text-center">
-          <CharacterPortrait character="lich" expression={lich} size={120} />
+          <CharacterPortrait character="lich" expression={lich} size={184} className="h-auto max-w-[34vw]" />
           <div data-testid="lich-mood" className="text-[10px] font-bold uppercase tracking-widest text-violet-200">{lich}</div>
         </div>
         <div>

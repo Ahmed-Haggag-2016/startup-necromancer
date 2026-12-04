@@ -73,7 +73,7 @@ export function MonthReport({ turn, why, onShake, onContinue }: MonthReportProps
           </p>
         </div>
         <div className="shrink-0 text-center">
-          <CharacterPortrait character="lich" expression={lich} size={96} />
+          <CharacterPortrait character="lich" expression={lich} size={168} className="h-auto max-w-[32vw]" />
           <div data-testid="lich-mood" className="text-[10px] font-bold uppercase tracking-widest text-violet-200">Market Lich: {lich}</div>
         </div>
       </div>

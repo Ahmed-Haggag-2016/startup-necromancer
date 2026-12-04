@@ -249,3 +249,9 @@ EARS patterns used: **Ubiquitous** (The system shall), **Event-driven** (WHEN ..
 6. The Founder Card shows the Founder in the DOM and on the saved PNG, drawn with canvas paths.
 7. Boss names follow the metric they test (Liquidity Reaper, CAC Leviathan, Churn Banshee, Valuation Overlord). Boss dilemmas are phrased as thought experiments so they never contradict live HUD numbers.
 8. WHEN net cash flow is negative, THE Coach SHALL NOT say the economics are healthy. The Codex button obeys the same gate as the C shortcut. Economics formulas are unchanged.
+
+### Requirement 18: Director Panel (boss jumps and Founder moods)
+1. IN Full Sandbox and demo runs, THE Director panel (TopBar button or D key) SHALL offer Summon a Boss (months 3, 6, 9, 12 plus Next Boss +3 months) and Founder Moods (Thriving, Steady, Scheming, Cash Crunch, Bankrupt). It is hidden in the Guided campaign.
+2. Mood buttons rewrite real venture state so the Founder face and HUD numbers agree. Scheming is a short UI-only pulse.
+3. The panel is a labelled dialog, closes on Esc, keeps emerald focus rings and adds no motion.
+4. Founder, Lich and boss portraits are larger and shrink on narrow screens without horizontal overflow.

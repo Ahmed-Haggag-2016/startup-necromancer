@@ -20,13 +20,16 @@ export interface CommandDeckProps {
   readonly state: GameState;
   readonly busy: boolean;
   readonly onResolve: (decision: TurnDecision) => void;
+  /** Increments when the Director picks the Scheming mood. */
+  readonly schemePulse?: number;
 }
 
 const INTERACT_LINGER_MS = 1400;
+const SCHEME_PIN_MS = 4000;
 const DEFAULT_ALLOCATION: Allocation = { rd: 25, marketing: 40, wellness: 20, debt: 15 };
 
 /** Remount with key={month} so each turn starts from the current price. */
-export function CommandDeck({ state, busy, onResolve }: CommandDeckProps) {
+export function CommandDeck({ state, busy, onResolve, schemePulse = 0 }: CommandDeckProps) {
   const [price, setPrice] = useState<number>(state.venture.price);
   const [allocation, setAllocation] = useState<Allocation>(DEFAULT_ALLOCATION);
   const [ritualId, setRitualId] = useState<RitualId | null>(null);
@@ -46,10 +49,21 @@ export function CommandDeck({ state, busy, onResolve }: CommandDeckProps) {
   useEffect(() => () => {
     if (idle.current) clearTimeout(idle.current);
   }, []);
+  // Director "Scheming" pins the face for a few seconds. Any real venture change (another mood) clears it.
+  const [pinned, setPinned] = useState(false);
+  const seenPulse = useRef(schemePulse);
+  useEffect(() => {
+    if (schemePulse === seenPulse.current) return;
+    seenPulse.current = schemePulse;
+    setPinned(true);
+    const t = setTimeout(() => setPinned(false), SCHEME_PIN_MS);
+    return () => clearTimeout(t);
+  }, [schemePulse]);
+  useEffect(() => setPinned(false), [state.venture]);
   const v = vitals(state.venture, state.history[state.history.length - 1]);
   // Slider preview: the gross profit change from the chosen price shifts the monthly cash flow estimate.
   const previewShift = previewPrice(state.venture, price).grossProfit - previewPrice(state.venture, state.venture.price).grossProfit;
-  const mood = founderExpression({
+  const live = founderExpression({
     cashFlow: v.netCashFlow + previewShift,
     ltvToCac: v.ltvToCac,
     runway: v.runway,
@@ -58,6 +72,7 @@ export function CommandDeck({ state, busy, onResolve }: CommandDeckProps) {
     interacting,
     bankrupt: state.venture.cash < 0,
   });
+  const mood = pinned && live !== "defeated" ? "scheming" : live;
 
   const stage = effectiveStage(state);
   const advice = advisorGuide({ guided: state.guided, stage, planning, priceTouched, allocationTouched, ritualChosen: ritualId !== null });
