@@ -105,9 +105,6 @@ body {
   25% { opacity: 1; }
   100% { opacity: 0; }
 }
-@keyframes sigil-spin {
-  to { transform: rotate(360deg); }
-}
 @keyframes title-reveal {
   0% { opacity: 0; letter-spacing: 0.35em; filter: blur(8px); }
   100% { opacity: 1; letter-spacing: 0; filter: blur(0); }
@@ -125,7 +122,6 @@ body {
 .anim-soul-flash { animation: soul-flash 0.9s ease-out forwards; }
 .anim-critical-slowmo { animation: critical-slowmo 2.4s ease-out forwards; }
 .anim-defeat-pulse { animation: defeat-pulse 1.6s ease-out forwards; }
-.anim-sigil { animation: sigil-spin 40s linear infinite; }
 .anim-title-reveal { animation: title-reveal 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .anim-heart-pulse { animation: heart-pulse 0.8s ease-in-out infinite; }
 .defeat-vignette { background: radial-gradient(ellipse at center, transparent 35%, rgba(185, 28, 28, 0.55) 100%); }
@@ -156,7 +152,6 @@ body {
   .anim-flash-crit,
   .anim-confetti,
   .anim-candle,
-  .anim-sigil,
   .anim-title-reveal,
   .anim-heart-pulse,
   .ecg-scroll {
