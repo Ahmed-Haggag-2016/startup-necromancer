@@ -5,7 +5,7 @@ export const DILEMMAS: readonly Dilemma[] = [
     id: "dilemma-auditor",
     seconds: 15,
     question:
-      "The Auditor shows 2 months of runway left and a profitable-looking P&L. What do you do first?",
+      "Suppose the Liquidity Reaper's ledger showed only 2 months of runway left, even though the P&L looks profitable on paper. This is a thought experiment, not your live books. What do you do first?",
     options: [
       {
         text: "Cut non-essential spend and collect receivables to extend runway.",
@@ -14,7 +14,7 @@ export const DILEMMAS: readonly Dilemma[] = [
           "Runway = cash / net burn. You can raise it by cutting burn and pulling cash forward, both within your control today.",
       },
       {
-        text: "Show the Auditor the profit forecast and hope it reassures him.",
+        text: "Show the Reaper the profit forecast and hope it reassures it.",
         quality: "partial",
         explanation:
           "A forecast helps credibility, but profit on paper is not cash in the vault.",
@@ -31,7 +31,7 @@ export const DILEMMAS: readonly Dilemma[] = [
     id: "dilemma-venom",
     seconds: 15,
     question:
-      "Venom the VC offers $500k for 40% of the company. You have 6 months of runway and LTV:CAC of 2.5. Your move?",
+      "Suppose the CAC Leviathan offered $500k for 40% of the company to fuel more ad spend. Imagine you had 6 months of runway and an LTV:CAC of 2.5. This is a thought experiment, not your live books. Your move?",
     options: [
       {
         text: "Counter with a smaller raise at a higher valuation, using your runway as leverage.",
@@ -62,7 +62,7 @@ export const DILEMMAS: readonly Dilemma[] = [
     id: "dilemma-hydra",
     seconds: 15,
     question:
-      "Three rivals slash prices by 20%. Your elasticity is 1.5 and your gross margin is 45%. What do you do?",
+      "Suppose three rivals slashed prices by 20% and your customers began to flee. Imagine your elasticity were 1.5 and your gross margin 45%. This is a thought experiment, not your live books. What do you do?",
     options: [
       {
         text: "Hold price, add differentiated value, and target your least price-sensitive customers.",
@@ -88,7 +88,7 @@ export const DILEMMAS: readonly Dilemma[] = [
     id: "dilemma-reaper",
     seconds: 15,
     question:
-      "The Reaper threatens a regulatory fine of $40k, or a $15k settlement with a gag clause. Your odds of winning a fight are 30%. What now?",
+      "Suppose the Valuation Overlord threatened a $40k penalty, or offered a $15k settlement with a gag clause, and your odds of winning a fight were 30%. This is a thought experiment, not your live books. What now?",
     options: [
       {
         text: "Settle for $15k. A 30% chance to save $40k has an expected saving of $12k, below the settlement.",

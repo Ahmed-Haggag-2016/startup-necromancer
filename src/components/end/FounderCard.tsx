@@ -1,8 +1,10 @@
 import { Gem } from "lucide-react";
+import { CharacterPortrait } from "@/components/ui/CharacterPortrait";
 import { getClass } from "@/data/classes";
 import { getRelic } from "@/data/relics";
 import { selectArchetype } from "@/lib/game/archetype";
 import { money } from "@/lib/game/format";
+import { founderCardExpression } from "@/lib/game/portrait";
 import type { GameState, RunOutcome } from "@/lib/game/types";
 import { rankFor, totalXp } from "@/lib/game/xp";
 
@@ -22,6 +24,9 @@ export function FounderCard({ state, outcome }: { readonly state: GameState; rea
       <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-amber-900">
         <span>{cls.title}</span>
         <span>{a.rarity}</span>
+      </div>
+      <div className="mt-1 flex justify-center rounded bg-gradient-to-b from-stone-900 to-zinc-950 py-1">
+        <CharacterPortrait character="founder" expression={founderCardExpression(outcome)} size={84} />
       </div>
       <h3 className="font-display mt-2 text-2xl leading-tight">{a.name}</h3>
       <p className="mt-1 text-xs italic">{a.blurb}</p>

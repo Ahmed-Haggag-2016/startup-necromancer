@@ -18,11 +18,13 @@ import { TreasuryPanel } from "./TreasuryPanel";
 export interface TopBarProps {
   readonly state: GameState;
   readonly onOpenCodex: () => void;
+  /** True while the help overlay is open: the shared shortcut gate keeps the Codex closed. */
+  readonly codexBlocked?: boolean;
   readonly onToggleGuided: () => void;
   readonly onSkipToBoss: () => void;
 }
 
-export function TopBar({ state, onOpenCodex, onToggleGuided, onSkipToBoss }: TopBarProps) {
+export function TopBar({ state, onOpenCodex, codexBlocked = false, onToggleGuided, onSkipToBoss }: TopBarProps) {
   const v = vitals(state.venture, state.history[state.history.length - 1]);
   const stage = effectiveStage(state);
   const canSkip = state.phase.kind === "planning" && bossForMonth(state.month) !== undefined;
@@ -55,7 +57,7 @@ export function TopBar({ state, onOpenCodex, onToggleGuided, onSkipToBoss }: Top
         ) : null}
         <ModeBadge mode={state.mode} />
         <SoundToggle />
-        <button type="button" onClick={onOpenCodex} className={`${BTN_GHOST} !px-3 !py-2 text-sm`}>
+        <button type="button" onClick={onOpenCodex} disabled={codexBlocked} className={`${BTN_GHOST} !px-3 !py-2 text-sm`}>
           <BookOpen size={16} aria-hidden /> Codex
         </button>
       </div>

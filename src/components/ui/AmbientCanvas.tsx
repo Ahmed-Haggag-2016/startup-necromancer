@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "./motion";
+import { useReducedMotion } from "./useReducedMotion";
 
 const MAX_PARTICLES = 48;
 
@@ -31,17 +31,23 @@ function spawn(w: number, h: number, anywhere: boolean): Mote {
 /** Decorative candlelit layer: drifting embers and spirit wisps behind the game. Static under reduced motion. */
 export function AmbientCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || prefersReducedMotion()) return;
+    if (!canvas || reduced) return;
     const c = canvas.getContext("2d");
     if (!c) return;
     let w = 0;
     let h = 0;
+    // Back the canvas with device pixels so embers stay crisp on retina screens; draw in CSS pixels.
     const resize = (): void => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
+      const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -82,7 +88,7 @@ export function AmbientCanvas() {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">

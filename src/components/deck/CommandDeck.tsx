@@ -1,11 +1,13 @@
 "use client";
 
 import { Skull } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Tablet } from "@/components/ui/Tablet";
 import { BTN_GREEN } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
 import { advisorGuide, effectiveStage, type GuideTarget } from "@/lib/game/guide";
+import { founderExpression } from "@/lib/game/portrait";
+import { previewPrice, vitals } from "@/lib/game/preview";
 import { drawRituals } from "@/lib/game/rituals";
 import type { Allocation, GameState, RitualId, TurnDecision } from "@/lib/game/types";
 import { AdvisorWhisper } from "./AdvisorWhisper";
@@ -20,6 +22,7 @@ export interface CommandDeckProps {
   readonly onResolve: (decision: TurnDecision) => void;
 }
 
+const INTERACT_LINGER_MS = 1400;
 const DEFAULT_ALLOCATION: Allocation = { rd: 25, marketing: 40, wellness: 20, debt: 15 };
 
 /** Remount with key={month} so each turn starts from the current price. */
@@ -32,13 +35,37 @@ export function CommandDeck({ state, busy, onResolve }: CommandDeckProps) {
   const [allocationTouched, setAllocationTouched] = useState(false);
   const planning = state.phase.kind === "planning";
 
+  // The Founder schemes while a Pricing, Mana or Ritual control is being worked, then relaxes.
+  const [interacting, setInteracting] = useState(false);
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touch = useCallback((): void => {
+    setInteracting(true);
+    if (idle.current) clearTimeout(idle.current);
+    idle.current = setTimeout(() => setInteracting(false), INTERACT_LINGER_MS);
+  }, []);
+  useEffect(() => () => {
+    if (idle.current) clearTimeout(idle.current);
+  }, []);
+  const v = vitals(state.venture, state.history[state.history.length - 1]);
+  // Slider preview: the gross profit change from the chosen price shifts the monthly cash flow estimate.
+  const previewShift = previewPrice(state.venture, price).grossProfit - previewPrice(state.venture, state.venture.price).grossProfit;
+  const mood = founderExpression({
+    cashFlow: v.netCashFlow + previewShift,
+    ltvToCac: v.ltvToCac,
+    runway: v.runway,
+    sanity: state.venture.morale,
+    comboStreak: state.streak,
+    interacting,
+    bankrupt: state.venture.cash < 0,
+  });
+
   const stage = effectiveStage(state);
   const advice = advisorGuide({ guided: state.guided, stage, planning, priceTouched, allocationTouched, ritualChosen: ritualId !== null });
   const hl = (t: GuideTarget): boolean => state.guided && planning && advice.target === t;
 
   return (
     <div className="space-y-3">
-      <AdvisorWhisper text={advice.text} />
+      <AdvisorWhisper text={advice.text} expression={mood} />
       <Tablet as="aside" aria-label="Command Deck" className="space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl text-emerald-300">Command Deck</h2>
@@ -50,6 +77,7 @@ export function CommandDeck({ state, busy, onResolve }: CommandDeckProps) {
           price={price}
           onChange={(p) => {
             setPriceTouched(true);
+            touch();
             setPrice(p);
           }}
           highlight={hl("price")}
@@ -59,12 +87,16 @@ export function CommandDeck({ state, busy, onResolve }: CommandDeckProps) {
           allocation={allocation}
           onChange={(a) => {
             setAllocationTouched(true);
+            touch();
             setAllocation(a);
           }}
           stage={stage}
           highlight={hl("mana")}
         />
-        <RitualCards rituals={rituals} selected={ritualId} onSelect={setRitualId} stage={stage} highlight={hl("ritual")} />
+        <RitualCards rituals={rituals} selected={ritualId} onSelect={(id) => {
+          touch();
+          setRitualId(id);
+        }} stage={stage} highlight={hl("ritual")} />
         <button
           type="button"
           disabled={!planning || busy}

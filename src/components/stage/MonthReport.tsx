@@ -2,12 +2,15 @@
 
 import { useEffect } from "react";
 import { ArrowDown, BookOpen, HelpCircle } from "lucide-react";
+import { CharacterPortrait } from "@/components/ui/CharacterPortrait";
 import { Tablet } from "@/components/ui/Tablet";
+import { getEvent } from "@/data/events";
 import { ResurrectionFx } from "@/components/ui/ResurrectionFx";
 import { FloatingDeltas, type Delta } from "@/components/ui/FloatingDeltas";
 import { BTN_GREEN } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
 import { money, signedMoney } from "@/lib/game/format";
+import { lichExpression, lichTurn } from "@/lib/game/portrait";
 import { PILLARS, type TurnResult } from "@/lib/game/types";
 
 export interface MonthReportProps {
@@ -50,6 +53,8 @@ export function MonthReport({ turn, why, onShake, onContinue }: MonthReportProps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const lich = lichExpression(lichTurn(getEvent(turn.eventId), turn));
+
   const deltas: Delta[] = [
     { id: "cash", text: `${signedMoney(m.netCashFlow)}`, tone: m.netCashFlow >= 0 ? "gain" : "loss" },
     { id: "xp", text: `+${xpTotal} XP`, tone: "xp" },
@@ -60,10 +65,18 @@ export function MonthReport({ turn, why, onShake, onContinue }: MonthReportProps
     <Tablet className="relative space-y-3" aria-label="Month report">
       {turn.profitable ? <ResurrectionFx intensity={fxIntensity} critical={criticalGood} /> : null}
       <FloatingDeltas deltas={deltas} />
-      <h2 className="font-display text-3xl text-amber-200">Month {turn.month} Report</h2>
-      <p className={`text-sm font-semibold ${turn.profitable ? "text-emerald-300" : "text-red-300"}`}>
-        {turn.profitable ? "The venture turned a profit. The combo grows." : "The venture bled this month. The combo is broken."}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-3xl text-amber-200">Month {turn.month} Report</h2>
+          <p className={`text-sm font-semibold ${turn.profitable ? "text-emerald-300" : "text-red-300"}`}>
+            {turn.profitable ? "The venture turned a profit. The combo grows." : "The venture bled this month. The combo is broken."}
+          </p>
+        </div>
+        <div className="shrink-0 text-center">
+          <CharacterPortrait character="lich" expression={lich} size={96} />
+          <div data-testid="lich-mood" className="text-[10px] font-bold uppercase tracking-widest text-violet-200">Market Lich: {lich}</div>
+        </div>
+      </div>
       <dl className="text-sm">
         <Row label="Soul Income" term="Revenue" value={money(m.revenue)} />
         <Row label="Cost of souls" term="COGS" value={`-${money(m.cogs)}`} tone="text-red-300" />

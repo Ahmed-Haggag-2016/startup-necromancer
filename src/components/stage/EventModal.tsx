@@ -5,9 +5,11 @@ import { Eye, Gem } from "lucide-react";
 import { getCard } from "@/data/grimoire";
 import { getEvent } from "@/data/events";
 import { getRelic } from "@/data/relics";
+import { CharacterPortrait } from "@/components/ui/CharacterPortrait";
 import { Tablet } from "@/components/ui/Tablet";
 import { BTN_GREEN } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
+import { lichExpression, lichTurn } from "@/lib/game/portrait";
 import type { TurnResult } from "@/lib/game/types";
 import { GrimoireCardView } from "./GrimoireCardView";
 
@@ -37,15 +39,22 @@ export function EventModal({ turn, bossNext, onShake, onContinue }: EventModalPr
   }, []);
 
   if (!event || !card) return null;
+  const lich = lichExpression(lichTurn(event, turn));
 
   return (
     <Tablet className="space-y-4" aria-label="Market Lich event">
-      <div className={`rounded border p-3 ${event.crisis ? "border-red-700 bg-red-950/40" : "border-emerald-700 bg-emerald-950/30"}`}>
-        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-stone-400">
-          <Eye size={14} aria-hidden /> The Market Lich speaks {event.crisis ? "(CRISIS)" : ""}
+      <div className={`flex items-center gap-4 rounded border p-3 ${event.crisis ? "border-red-700 bg-red-950/40" : "border-emerald-700 bg-emerald-950/30"}`}>
+        <div className="shrink-0 text-center">
+          <CharacterPortrait character="lich" expression={lich} size={120} />
+          <div data-testid="lich-mood" className="text-[10px] font-bold uppercase tracking-widest text-violet-200">{lich}</div>
         </div>
-        <h2 className="font-display text-3xl text-amber-200">{event.title}</h2>
-        <p className="mt-1 text-stone-200">{turn.narrative}</p>
+        <div>
+          <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-stone-400">
+            <Eye size={14} aria-hidden /> The Market Lich speaks {event.crisis ? "(CRISIS)" : ""}
+          </div>
+          <h2 className="font-display text-3xl text-amber-200">{event.title}</h2>
+          <p className="mt-1 text-stone-200">{turn.narrative}</p>
+        </div>
       </div>
       <GrimoireCardView card={card} isNew={turn.awardedCard !== null} />
       {relic ? (
