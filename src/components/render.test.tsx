@@ -4,6 +4,10 @@ import { BossBattle } from "./boss/BossBattle";
 import { CodexDrawer } from "./codex/CodexDrawer";
 import { CommandDeck } from "./deck/CommandDeck";
 import { PostMortem } from "./end/PostMortem";
+import { ShortcutsOverlay } from "./ui/ShortcutsOverlay";
+import { CoachChip } from "./deck/CoachChip";
+import { buildCardModel, cardShareText, renderCardPng } from "@/lib/game/cardImage";
+import { lessonsLearned } from "./end/PostMortem";
 import { AmbientCanvas } from "./ui/AmbientCanvas";
 import { BurstCanvas } from "./ui/BurstCanvas";
 import { ResurrectionFx } from "./ui/ResurrectionFx";
@@ -133,5 +137,22 @@ describe("render smoke", () => {
   it("defines a synth recipe for every sound effect including resurrect", () => {
     expect(typeof SFX_RECIPES.resurrect).toBe("function");
     for (const fn of Object.values(SFX_RECIPES)) expect(typeof fn).toBe("function");
+  });
+
+  it("renders coach chip, shortcuts, how-it-works, lessons and share button", async () => {
+    const s = afterResolve();
+    expect(renderToStaticMarkup(<CoachChip venture={s.venture} last={null} />)).toContain("Next Move");
+    expect(renderToStaticMarkup(<CommandDeck state={s} busy={false} onResolve={noop} />)).toContain("Next Move");
+    expect(renderToStaticMarkup(<ShortcutsOverlay open onClose={noop} />)).toContain("Keyboard shortcuts");
+    expect(renderToStaticMarkup(<ShortcutsOverlay open={false} onClose={noop} />)).toBe("");
+    expect(renderToStaticMarkup(<StartScreen mode="offline" hasSave={false} onBegin={noop} onDemo={noop} onContinue={noop} />)).toContain("How it works");
+    const outcome = { kind: "survived" as const, tier: "gold" as const };
+    const pm = renderToStaticMarkup(<PostMortem state={s} outcome={outcome} onReplay={noop} />);
+    expect(pm).toContain("Lessons Learned");
+    expect(pm).toContain("Share Founder Card");
+    expect(lessonsLearned(s).length).toBeGreaterThan(0);
+    const card = buildCardModel(s, outcome);
+    expect(cardShareText(card)).toContain("LTV:CAC");
+    expect(await renderCardPng(card)).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
 import { Play, Skull, Swords } from "lucide-react";
 import { useState } from "react";
 import { CLASSES } from "@/data/classes";
-import { BTN_GHOST, BTN_GOLD, BTN_GREEN } from "@/components/ui/styles";
+import { BTN_GHOST, BTN_GREEN } from "@/components/ui/styles";
 import { ModeBadge } from "@/components/hud/ModeBadge";
 import { SoundToggle } from "@/components/hud/SoundToggle";
 import { playSfx } from "@/lib/audio";
@@ -40,6 +40,14 @@ export function StartScreen({ mode, hasSave, onBegin, onDemo, onContinue }: Star
         <p className="mt-2 text-lg text-amber-100">Resurrect a dying startup in 12 months. Master the real economics of survival.</p>
       </header>
 
+      <ol aria-label="How it works" className="mx-auto grid w-full max-w-3xl gap-2 text-center text-sm text-amber-100 sm:grid-cols-3">
+        {["Pick a cursed class", "Set price, mana and a ritual each month", "Slay four bosses and learn real unit economics"].map((t, i) => (
+          <li key={t} className="rounded border border-amber-700/50 bg-black/40 px-3 py-2">
+            <span className="font-display mr-1 text-emerald-300">{i + 1}.</span>{t}
+          </li>
+        ))}
+      </ol>
+
       <div role="radiogroup" aria-label="Choose your company class" className="grid gap-4 md:grid-cols-3">
         {CLASSES.map((c) => (
           <ClassCard key={c.id} cls={c} selected={selected === c.id} onSelect={() => { playSfx("uiClick"); setSelected(c.id); }} />
@@ -47,7 +55,7 @@ export function StartScreen({ mode, hasSave, onBegin, onDemo, onContinue }: Star
       </div>
 
       <div className="flex flex-col items-center gap-3">
-        <button type="button" onClick={() => { playSfx("summon"); onBegin(selected); }} className={`${BTN_GREEN} w-full max-w-md text-xl`}>
+        <button type="button" onClick={() => { playSfx("summon"); onBegin(selected); }} className={`${BTN_GREEN} w-full max-w-md py-3 text-xl`}>
           <Swords size={20} aria-hidden /> Begin the Ritual
         </button>
         {hasSave ? (
@@ -55,10 +63,10 @@ export function StartScreen({ mode, hasSave, onBegin, onDemo, onContinue }: Star
             <Play size={16} aria-hidden /> Continue the Ritual
           </button>
         ) : null}
-        <button type="button" onClick={() => { playSfx("bossAlarm"); onDemo(); }} className={`${BTN_GOLD} w-full max-w-md text-lg`}>
+        <button type="button" onClick={() => { playSfx("bossAlarm"); onDemo(); }} className={`${BTN_GHOST} w-full max-w-md`}>
           <Skull size={18} aria-hidden /> Quick Judge Demo (Boss Fight Ready)
         </button>
-        <p className="text-xs text-stone-400">No account, no API key. Works fully offline.</p>
+        <p className="text-xs text-stone-400">No account, no API key. Works fully offline. Press ? for keyboard shortcuts.</p>
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { MonthReport } from "@/components/stage/MonthReport";
 import { PlanningOverview } from "@/components/stage/PlanningOverview";
 import { StartScreen } from "@/components/start/StartScreen";
 import { AmbientCanvas } from "@/components/ui/AmbientCanvas";
+import { ShortcutsOverlay } from "@/components/ui/ShortcutsOverlay";
 import { ShakeLayer } from "@/components/ui/ShakeLayer";
 import { getBoss, bossForMonth } from "@/data/bosses";
 import { unlockAudio } from "@/lib/audio";
@@ -63,9 +64,11 @@ export function GameRoot() {
   const [saved, setSaved] = useState<GameState | null>(null);
   const [codex, setCodex] = useState<CodexState>({ cards: [], relics: [] });
   const [codexOpen, setCodexOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
 
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
   const triggerShake = useCallback(() => setShake((n) => n + 1), []);
 
   // Load save and codex once on mount.
@@ -73,6 +76,19 @@ export function GameRoot() {
     setSaved(loadSave());
     setCodex(loadCodex());
   }, []);
+
+  // Global shortcuts: ? for help, C for the Codex. Ignored while typing or with modifiers.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      if (e.key === "?") setHelpOpen((o) => !o);
+      else if ((e.key === "c" || e.key === "C") && !helpOpen) setCodexOpen((o) => !o);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [helpOpen]);
 
   // Unlock Web Audio on the first user gesture.
   useEffect(() => {
@@ -134,6 +150,7 @@ export function GameRoot() {
           onDemo={() => dispatch({ kind: "START_DEMO" })}
           onContinue={() => saved && dispatch({ kind: "CONTINUE", state: saved })}
         />
+        <ShortcutsOverlay open={helpOpen} onClose={closeHelp} />
         <div aria-live="polite" className="sr-only">{announcement}</div>
       </>
     );
@@ -215,6 +232,7 @@ export function GameRoot() {
         <div className="min-w-0">{stage}</div>
       </main>
       <CodexDrawer open={codexOpen} onClose={() => setCodexOpen(false)} codex={codexView} xp={state.xp} />
+      <ShortcutsOverlay open={helpOpen} onClose={closeHelp} />
       <div aria-live="polite" className="sr-only">{announcement}</div>
     </ShakeLayer>
   );
