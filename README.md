@@ -22,6 +22,15 @@ The optional AI path is rate limited per client IP (`RATE_LIMIT_MAX`, `RATE_LIMI
 
 In-world terms map to real ones: Soul Income is revenue, Life Drain is net burn, Days Until Final Death is runway, Lifeline Mana is cash. Tooltips and subtitles show the real term.
 
+## Director Panel
+
+In **Full Sandbox** and **Quick Judge Demo** runs, press `D` (or click **Director** in the top bar) to open the Director panel. It is hidden in the Guided campaign, and `Esc` closes it.
+
+- **Summon a Boss:** jump straight to the Liquidity Reaper (month 3), CAC Leviathan (6), Churn Banshee (9) or Valuation Overlord (12). **Next Boss (+3 months)** resolves the skipped months with a balanced plan.
+- **Founder Moods:** Thriving Horde, Steady Crypt, Scheming Hour, Cash Crunch and Bankrupt Grave. Each rewrites the venture's real cash and customers, so the Advisor Whisper face and the top bar always agree. Bankrupt ends the run and opens the Post-Mortem.
+
+The Founder, Market Lich and boss portraits are drawn larger on the month report, event, boss and Post-Mortem screens so every expression is easy to read.
+
 ## Offline vs Oracle mode
 
 The game needs no API key and no environment variables. `npm install && npm run dev` is enough, and a badge shows **Offline Grimoire**.
