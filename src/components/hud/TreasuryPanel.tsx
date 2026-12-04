@@ -21,7 +21,7 @@ function Stat({ icon, label, term, value, tone }: { readonly icon: React.ReactNo
         <Tooltip term={term}>{label}</Tooltip>
       </div>
       <div className={`text-lg font-bold tabular-nums ${tone}`}>{value}</div>
-      <div className="text-[10px] text-stone-500">{term}</div>
+      <div className="text-[10px] text-stone-400">{term}</div>
     </div>
   );
 }

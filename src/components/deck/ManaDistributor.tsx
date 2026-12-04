@@ -57,7 +57,7 @@ export function ManaDistributor({ venture, allocation, onChange }: ManaDistribut
           />
         </label>
       ))}
-      <p className="text-[10px] text-stone-500 tabular-nums">Total: {CHANNELS.reduce((s, c) => s + allocation[c], 0)}%</p>
+      <p className="text-[10px] text-stone-400 tabular-nums">Total: {CHANNELS.reduce((s, c) => s + allocation[c], 0)}%</p>
       {overflow ? (
         <p className="text-xs text-amber-300">Only {money(venture.debt)} of debt remains. The excess returns to your cash.</p>
       ) : null}

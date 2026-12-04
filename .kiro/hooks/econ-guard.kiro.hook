@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Econ Guard",
+  "description": "On every TypeScript save, verify zero `any` and that the economics formulas still match the spec.",
+  "version": "1",
+  "when": {
+    "type": "fileSaved",
+    "patterns": ["src/**/*.ts*"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A TypeScript file under src/ was just saved. Run the Econ Guard checks on the saved file and on src/lib/economics/.\n\n1. TypeScript strictness (steering rule 2): the saved file must contain zero `any`: no `: any`, `as any`, `any[]`, `Record<string, any>`, `@ts-ignore`, `@ts-expect-error`, or `eslint-disable` for @typescript-eslint/no-explicit-any. Untrusted data must use `unknown` plus a type guard. If you find a violation, fix it with a precise type or a guard.\n\n2. Economics formula integrity (steering rule 1, requirements 7.1 to 7.5): if the saved file is under src/lib/economics/ or src/lib/game/simulateTurn.ts, confirm these still hold and that nothing in src/lib/economics uses Math.random or Date.now:\n   - LTV = ARPU x gross margin / max(churn, MIN_CHURN)\n   - LTV:CAC = LTV / CAC, with a finite sentinel (NO_CAC_RATIO) when CAC <= 0, never NaN\n   - CAC payback = CAC / (ARPU x gross margin)\n   - Runway = cash / net burn, and zero burn returns { kind: \"undying\" }\n   - Net cash flow = gross profit - opex - interest\n   - Demand ratio = (p1 / p0)^(-elasticity), so demand falls as price rises\n\n3. Run `npx tsc --noEmit` and `npm test`. Report any failure and fix the cause rather than weakening a test.\n\nReply with a short pass or fail list for checks 1 to 3."
+  }
+}

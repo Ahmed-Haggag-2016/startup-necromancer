@@ -25,7 +25,7 @@ export function BossHpBar({ boss, thresholdsMet, dilemmaCleared, flash = false }
         {segments.map((s) => (
           <div key={s.label} className="flex-1" title={s.label}>
             <div className={`h-4 rounded-sm border transition-all duration-700 ${s.alive ? "border-red-600 bg-gradient-to-b from-red-500 to-red-800 shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "border-stone-700 bg-stone-900"}`} />
-            <div className={`mt-1 text-[10px] leading-tight ${s.alive ? "text-red-300" : "text-stone-600 line-through"}`}>{s.label}</div>
+            <div className={`mt-1 text-[10px] leading-tight ${s.alive ? "text-red-300" : "text-stone-500 line-through"}`}>{s.label}</div>
           </div>
         ))}
       </div>

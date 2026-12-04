@@ -18,7 +18,7 @@ export interface MonthReportProps {
 function Row({ label, term, value, tone = "" }: { readonly label: string; readonly term: string; readonly value: string; readonly tone?: string }) {
   return (
     <div className="flex items-baseline justify-between border-b border-stone-800 py-1">
-      <dt className="text-stone-300">{label} <span className="text-[10px] text-stone-500">({term})</span></dt>
+      <dt className="text-stone-300">{label} <span className="text-[10px] text-stone-400">({term})</span></dt>
       <dd className={`font-bold tabular-nums ${tone}`}>{value}</dd>
     </div>
   );

@@ -31,7 +31,7 @@ const FORMULAS: ReadonlyArray<readonly [string, string, string]> = [
 function RelicTile({ relic, owned }: { readonly relic: Relic; readonly owned: boolean }) {
   if (!owned) {
     return (
-      <li className="flex items-center gap-2 rounded border border-dashed border-stone-700 bg-black/40 p-2 text-stone-500">
+      <li className="flex items-center gap-2 rounded border border-dashed border-stone-700 bg-black/40 p-2 text-stone-400">
         <Lock size={16} aria-hidden />
         <span className="text-sm">
           ??? <span className="text-[10px]">({relic.rarity}) {unlockHint(relic)}</span>
@@ -136,7 +136,7 @@ export function CodexDrawer({ open, onClose, codex, xp }: CodexDrawerProps) {
               codex.cards.includes(c.id) ? (
                 <GrimoireCardView key={c.id} card={c} heading="Founder Rule" />
               ) : (
-                <div key={c.id} className="flex items-center gap-2 rounded border border-dashed border-stone-700 bg-black/40 p-2 text-stone-500">
+                <div key={c.id} className="flex items-center gap-2 rounded border border-dashed border-stone-700 bg-black/40 p-2 text-stone-400">
                   <Lock size={14} aria-hidden /><span className="text-sm">??? ({PILLAR_LABELS[c.pillar]}) Resolve more months to reveal.</span>
                 </div>
               ),

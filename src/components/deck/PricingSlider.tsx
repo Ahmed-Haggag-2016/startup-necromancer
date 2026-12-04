@@ -44,7 +44,7 @@ export function PricingSlider({ venture, price, onChange }: PricingSliderProps) 
         <dd>{money(p.mrr)}</dd>
         <dt className="text-stone-400">Gross profit</dt>
         <dd>{money(p.grossProfit)}</dd>
-        <dt className="col-span-2 mt-1 text-[10px] text-stone-500">Elasticity {venture.elasticity.toFixed(1)}: demand changes {venture.elasticity.toFixed(1)}% per 1% of price.</dt>
+        <dt className="col-span-2 mt-1 text-[10px] text-stone-400">Elasticity {venture.elasticity.toFixed(1)}: demand changes {venture.elasticity.toFixed(1)}% per 1% of price.</dt>
       </dl>
     </fieldset>
   );

@@ -31,7 +31,7 @@ export function GrimoireCardView({ card, isNew = false, heading = "Founder Rule"
 
 export function LockedCard({ hint }: { readonly hint: string }) {
   return (
-    <div className="flex items-center gap-2 rounded border border-dashed border-stone-700 bg-black/40 p-3 text-stone-500">
+    <div className="flex items-center gap-2 rounded border border-dashed border-stone-700 bg-black/40 p-3 text-stone-400">
       <Lock size={16} aria-hidden />
       <span className="text-sm">Locked: {hint}</span>
     </div>

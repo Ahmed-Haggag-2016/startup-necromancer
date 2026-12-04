@@ -28,7 +28,7 @@ export function PlanningOverview({ state }: { readonly state: GameState }) {
             <div key={label} className="rounded border border-stone-700 bg-black/40 p-2">
               <dt className="text-[10px] uppercase tracking-wider text-stone-400">{label}</dt>
               <dd className="text-lg font-bold tabular-nums text-amber-100">{value}</dd>
-              <dd className="text-[10px] text-stone-500">{term}</dd>
+              <dd className="text-[10px] text-stone-400">{term}</dd>
             </div>
           ))}
         </dl>
