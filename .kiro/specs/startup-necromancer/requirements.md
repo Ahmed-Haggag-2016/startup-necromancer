@@ -236,3 +236,16 @@ EARS patterns used: **Ubiquitous** (The system shall), **Event-driven** (WHEN ..
 3. A second hook (`a11y-motion-guard`) checks reduced-motion, effect budget and audio rules on UI saves.
 4. A steering doc `ui-wow-and-a11y.md` documents the effect budget and the reduced-motion rule for `src/components/**`.
 5. The README "How We Used Kiro" section documents specs, steering, hooks, MCP, vibe coding and hackathon category mapping.
+
+## Requirement 17: Reactive Character Portraits
+
+**User Story:** As a player and as a judge, I want the characters to react to my decisions so every turn feels like a face-to-face duel.
+
+1. `CharacterPortrait` draws the Founder Necromancer, the Market Lich and four boss demons as inline SVG with no image files. Each shows six expressions: `calm`, `scheming`, `triumphant`, `panicked`, `menacing`, `defeated`.
+2. WHEN the player has positive cash flow, LTV:CAC of 3 or more, or a combo, THE Founder SHALL look triumphant. WHILE the player drags the Pricing, Mana or Ritual controls, THE Founder SHALL look scheming. WHEN runway is under 3 months or Team Sanity under 35%, THE Founder SHALL look panicked. WHEN the run ends in Final Death, THE Founder SHALL look defeated. Priority: defeated, panicked, scheming, triumphant, calm.
+3. THE Market Lich SHALL look menacing for crises and hostile effects, scheming for neutral or trade-off events, and panicked when the player outsmarts the market with a profitable growth surge.
+4. THE boss SHALL roar (menacing) in the intro, crack (panicked) during the dilemma when every threshold is met, shatter (defeated) on victory and gloat (triumphant) when the player fails.
+5. Each portrait has an ARIA label naming the character and expression, and a visible text caption. Idle breathing and flicker animation follow `prefers-reduced-motion` live, and expression changes become instant under reduced motion.
+6. The Founder Card shows the Founder in the DOM and on the saved PNG, drawn with canvas paths.
+7. Boss names follow the metric they test (Liquidity Reaper, CAC Leviathan, Churn Banshee, Valuation Overlord). Boss dilemmas are phrased as thought experiments so they never contradict live HUD numbers.
+8. WHEN net cash flow is negative, THE Coach SHALL NOT say the economics are healthy. The Codex button obeys the same gate as the C shortcut. Economics formulas are unchanged.

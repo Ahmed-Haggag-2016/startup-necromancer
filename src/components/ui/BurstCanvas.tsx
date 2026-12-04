@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "./motion";
+import { useReducedMotion } from "./useReducedMotion";
 
 export interface BurstCanvasProps {
   readonly count?: number;
@@ -28,10 +28,14 @@ interface Shard {
 /** One-shot burst of bone and gold shards. Draws nothing and runs no loop under reduced motion. */
 export function BurstCanvas({ count = 70, colors = DEFAULT_COLORS, className = "" }: BurstCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const reduced = useReducedMotion();
+  // A string key keeps the effect from re-running when callers pass a fresh array literal.
+  const colorKey = colors.join(",");
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || prefersReducedMotion()) return;
+    if (!canvas || reduced) return;
+    const palette = colorKey.split(",");
     const c = canvas.getContext("2d");
     if (!c) return;
     const rect = canvas.getBoundingClientRect();
@@ -50,7 +54,7 @@ export function BurstCanvas({ count = 70, colors = DEFAULT_COLORS, className = "
         vr: (Math.random() - 0.5) * 0.4,
         w: 4 + Math.random() * 6,
         h: 8 + Math.random() * 8,
-        color: colors[i % colors.length],
+        color: palette[i % palette.length],
       };
     });
     const t0 = performance.now();
@@ -77,7 +81,7 @@ export function BurstCanvas({ count = 70, colors = DEFAULT_COLORS, className = "
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [count, colors]);
+  }, [count, colorKey, reduced]);
 
   return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} />;
 }

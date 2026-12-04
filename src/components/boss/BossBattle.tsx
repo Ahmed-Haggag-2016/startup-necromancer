@@ -4,14 +4,16 @@ import { useEffect } from "react";
 import { Swords } from "lucide-react";
 import { getBoss } from "@/data/bosses";
 import { getDilemma } from "@/data/dilemmas";
+import { CharacterPortrait } from "@/components/ui/CharacterPortrait";
 import { Tablet } from "@/components/ui/Tablet";
 import { BTN_RED } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
 import { gradeAnswer } from "@/lib/game/bosses";
 import { thresholdMet } from "@/lib/game/metrics";
+import { bossExpression, bossPhase } from "@/lib/game/portrait";
 import type { BossId, BossStep, TurnResult } from "@/lib/game/types";
 import { BossHpBar } from "./BossHpBar";
-import { BossPortrait, BOSS_LOOKS } from "./BossPortrait";
+import { BOSS_LOOKS } from "./bossLooks";
 import { BossResult } from "./BossResult";
 import { DilemmaTimer } from "./DilemmaTimer";
 
@@ -31,6 +33,7 @@ export function BossBattle({ bossId, step, turn, month, onShake, onBegin, onAnsw
   const dilemma = getDilemma(boss.dilemmaId);
   const look = BOSS_LOOKS[bossId];
   const live = boss.thresholds.map((t) => thresholdMet(t, turn.venture, turn.metrics));
+  const face = bossExpression(bossPhase(step, live));
 
   useEffect(() => {
     playSfx("bossAlarm");
@@ -52,7 +55,6 @@ export function BossBattle({ bossId, step, turn, month, onShake, onBegin, onAnsw
     return (
       <Tablet className="relative overflow-hidden" aria-label="Boss result">
         <div className="mb-4 flex items-center gap-4">
-          <BossPortrait bossId={bossId} size="sm" />
           <div>
             <div className={`font-display text-2xl ${look.text}`}>{boss.name}</div>
             <div className="text-xs text-stone-400">{boss.title}</div>
@@ -70,7 +72,10 @@ export function BossBattle({ bossId, step, turn, month, onShake, onBegin, onAnsw
     <Tablet className="space-y-4 border-red-900" aria-label="Boardroom Boss Battle">
       <div className="text-xs uppercase tracking-[0.3em] text-red-400">Boardroom Boss Battle, Month {boss.month}</div>
       <div className="flex items-center gap-5">
-        <BossPortrait bossId={bossId} size={step.kind === "intro" ? "lg" : "sm"} />
+        <div className="shrink-0 text-center">
+          <CharacterPortrait character={bossId} expression={face} size={step.kind === "intro" ? 160 : 112} />
+          <div data-testid="boss-mood" className={`text-[10px] font-bold uppercase tracking-widest ${look.text}`}>{face}</div>
+        </div>
         <div>
           <h2 className={`font-display text-4xl ${look.text}`}>{boss.name}</h2>
           <div className="text-sm text-stone-400">{boss.title}</div>

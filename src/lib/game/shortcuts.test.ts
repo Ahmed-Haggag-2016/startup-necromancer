@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortcutAction, type ShortcutContext } from "./shortcuts";
+import { canOpenCodex, shortcutAction, type ShortcutContext } from "./shortcuts";
 
 const key = (k: string, mods: { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean } = {}) => ({
   key: k,
@@ -29,5 +29,19 @@ describe("shortcutAction", () => {
     expect(shortcutAction(key("c", { ctrlKey: true }), base)).toBeNull();
     expect(shortcutAction(key("?", { metaKey: true }), base)).toBeNull();
     expect(shortcutAction(key("x"), base)).toBeNull();
+  });
+});
+
+describe("canOpenCodex", () => {
+  it("is the one gate for both the C key and the TopBar button", () => {
+    expect(canOpenCodex({ helpOpen: false, onStart: false })).toBe(true);
+    expect(canOpenCodex({ helpOpen: true, onStart: false })).toBe(false);
+    expect(canOpenCodex({ helpOpen: false, onStart: true })).toBe(false);
+    for (const helpOpen of [false, true]) {
+      for (const onStart of [false, true]) {
+        const ctx = { ...base, helpOpen, onStart };
+        expect(shortcutAction(key("c"), ctx) === "toggleCodex").toBe(canOpenCodex(ctx));
+      }
+    }
   });
 });

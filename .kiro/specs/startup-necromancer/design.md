@@ -449,7 +449,7 @@ Single route `src/app/page.tsx` renders `<GameRoot/>`. Layout at desktop width (
 - **Grimoire cards:** one per event (24+), each with rule, optional formula, example.
 - **Relics:** at least 8 common/rare (cardSet / pillarCards unlocks) plus 4 legendary (one per boss).
 - **Rituals:** pool of at least 12 (2 per pillar); 3 chosen per turn through seeded shuffle, avoiding repeats of the previous turn.
-- **Bosses and dilemmas:** 4 bosses with thresholds scaling by quarter, e.g. Month 3 "The Auditor of Ashes" (runway >= 3, burn visible), Month 6 "Venom the VC" (LTV:CAC >= 2, churn <= X), Month 9 "The Hydra of Rivals" (gross margin and Soul Income), Month 12 "Reaper of the Regulators" (all-round). Each has one dilemma with 3 or 4 options graded best/partial/wrong with explanations.
+- **Bosses and dilemmas:** 4 bosses with thresholds scaling by quarter, e.g. Month 3 "The Liquidity Reaper" (runway >= 3, morale), Month 6 "The CAC Leviathan" (LTV:CAC >= 2, churn <= 8%), Month 9 "The Churn Banshee" (churn <= 7%, Soul Income >= $10,000), Month 12 "The Valuation Overlord" (runway, LTV:CAC and morale). BossId values (`auditorOfAshes`, `venomVc`, `hydraOfRivals`, `reaperOfRegulators`) are stable so saves keep loading. Each has one dilemma with 3 or 4 options graded best/partial/wrong with explanations.
 - **Archetypes:** at least 8, chosen by priority rules (e.g. "The Lich Accountant" high finance, "The Growth Banshee" high marketing, "The Phoenix" survived after runway < 2, "The Cautionary Ghost" final death).
 - **Demo preset:** fixed seed, class GhostSaaS state advanced to month 3 start with preset history so the month-3 boss is ready after one resolve; the one-click button starts it and immediately opens the planning phase with "Resolve the Month" triggering the boss.
 
@@ -496,3 +496,11 @@ Single route `src/app/page.tsx` renders `<GameRoot/>`. Layout at desktop width (
 - `tools/necromancer-mcp/server.mjs` reads newline-delimited JSON-RPC 2.0 from stdin. `handleMessage` is exported and pure. The formulas are re-implemented with the same clamps and sentinels as `src/lib/economics` (MIN_CHURN 0.005, NO_CAC_RATIO 999, price clamp 0.4x to 2.5x) because the game code is TypeScript and the server must run with plain `node`.
 - `server.test.ts` spawns the server over stdio and compares each tool with the game's functions. `vitest.config.ts` includes `tools/**/*.test.ts`.
 - `.kiro/settings/mcp.json` registers the server. `.kiro/hooks/a11y-motion-guard.kiro.hook` and `.kiro/steering/ui-wow-and-a11y.md` encode the effect budget and reduced-motion rule.
+
+## 15. Reactive Character Portraits
+
+- `src/lib/game/portrait.ts` holds pure functions: `founderExpression(vitals)`, `lichExpression(lichTurn(event, turn))`, `bossExpression(bossPhase(step, liveMet))` and `founderCardExpression(outcome)`. All thresholds (runway 3 months, sanity 35, LTV:CAC 3, surge 15% of cash or a 3 month streak) are exported constants with tests for every branch and priority edge, including the undying runway and the NO_CAC_RATIO sentinel.
+- `components/ui/CharacterPortrait.tsx` plus `portraitParts.tsx` render the art. Every mouth shape is drawn and cross-faded by opacity, brows and eyes move with CSS transforms, so expression changes ease in without path morphing. Ids come from `useId` so portraits can share a page.
+- `useReducedMotion.ts` uses `useSyncExternalStore` on the media query, so toggling the OS setting takes effect live. It also drives `AmbientCanvas` and `BurstCanvas`. Idle keyframes in `globals.css` live under `@media (prefers-reduced-motion: no-preference)`.
+- Wiring: `CommandDeck` owns the "interacting" timer (1.4 s after the last slider or ritual change) and a price-preview cash-flow shift, and passes the face to `AdvisorWhisper`. `MonthReport` and `EventModal` show the Lich. `BossBattle` and `BossResult` show the boss. `PostMortem` and `FounderCard` show the Founder, and `portraitCanvas.ts` draws the same face on the saved PNG.
+- `coach.ts` adds a `loss` rule. `shortcuts.ts` exports `canOpenCodex`, shared by the C key and the TopBar button.

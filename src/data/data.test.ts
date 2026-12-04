@@ -75,4 +75,19 @@ describe("data integrity", () => {
     expect(CLASSES.find((c) => c.id === "zombieMart")?.start.volumeMultiplier).toBe(2);
     expect(CLASSES.find((c) => c.id === "zombieMart")?.start.grossMargin).toBe(0.28);
   });
+
+  it("frames boss dilemmas as thought experiments so they never contradict the live HUD", () => {
+    for (const d of DILEMMAS) {
+      if (/\d/.test(d.question)) expect(d.question, d.id).toMatch(/^(Suppose|Imagine|Picture)\b/);
+      expect(d.question, d.id).toMatch(/not your live books/);
+      // No present-tense claim about the player's own stats ("You have 2 months...").
+      expect(d.question, d.id).not.toMatch(/\b(you have|your (runway|cash|margin|churn))\b[^.?]*\d/i);
+    }
+  });
+
+  it("names the four quarterly bosses after the metrics they test", () => {
+    expect(BOSSES.map((b) => b.name)).toEqual(["The Liquidity Reaper", "The CAC Leviathan", "The Churn Banshee", "The Valuation Overlord"]);
+    const banshee = BOSSES.find((b) => b.id === "hydraOfRivals");
+    expect(banshee?.thresholds.map((t) => t.metric)).toEqual(["churn", "mrr"]);
+  });
 });

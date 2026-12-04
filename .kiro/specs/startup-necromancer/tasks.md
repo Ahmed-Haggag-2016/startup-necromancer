@@ -117,3 +117,8 @@ Sequential checklist. Each task leaves the repo building. Gate after every task 
   - [x] 19.1 `tools/necromancer-mcp/server.mjs`, `server.test.ts` and the vitest include pattern.
   - [x] 19.2 `.kiro/settings/mcp.json`, `a11y-motion-guard` hook and `ui-wow-and-a11y.md` steering.
   - [x] 19.3 README "How We Used Kiro", category mapping and updated how-to-play.
+
+- [x] 20. Reactive Character Portraits (Requirement 17)
+  - [x] 20.1 `portrait.ts` pure expression logic with tests, `useReducedMotion`, `CharacterPortrait` with six expressions for Founder, Lich and four bosses.
+  - [x] 20.2 Wire portraits into Advisor Whisper, Month Report, Event Modal, Boss Battle, Boss Result, Post-Mortem and the Founder Card (DOM and canvas).
+  - [x] 20.3 Rename bosses by metric, rewrite dilemmas as thought experiments, coach loss rule, shared Codex gate, DPR-aware ember canvas, tests.

@@ -14,6 +14,12 @@ import { ResurrectionFx } from "./ui/ResurrectionFx";
 import { SFX_RECIPES, runSfx } from "@/lib/audio/sfx";
 import { GameRoot } from "./GameRoot";
 import { TopBar } from "./hud/TopBar";
+import { AdvisorWhisper } from "./deck/AdvisorWhisper";
+import { FounderCard } from "./end/FounderCard";
+import { BossResult } from "./boss/BossResult";
+import { CharacterPortrait, characterName, type CharacterId } from "./ui/CharacterPortrait";
+import { getBoss } from "@/data/bosses";
+import { EXPRESSIONS } from "@/lib/game/portrait";
 import { EventModal } from "./stage/EventModal";
 import { KnowledgeCheck } from "./stage/KnowledgeCheck";
 import { MonthReport } from "./stage/MonthReport";
@@ -67,7 +73,7 @@ describe("render smoke", () => {
     expect(ev).toContain("Founder Rule");
     expect(ev).toContain(turn.narrative.slice(0, 20));
     const common = { bossId: "auditorOfAshes" as const, turn, month: 3, onShake: noop, onBegin: noop, onAnswer: noop, onContinue: noop };
-    expect(renderToStaticMarkup(<BossBattle {...common} step={{ kind: "intro" }} />)).toContain("The Auditor of Ashes");
+    expect(renderToStaticMarkup(<BossBattle {...common} step={{ kind: "intro" }} />)).toContain("The Liquidity Reaper");
     expect(renderToStaticMarkup(<BossBattle {...common} step={{ kind: "dilemma", remainingMs: 15000 }} />)).toContain("Pressure");
     const outcome = { victory: true, thresholdsMet: [true, true], answer: "best" as const, optionIndex: 0, xp: 500, relic: "relic-auditor-crown" };
     const res = renderToStaticMarkup(<BossBattle {...common} step={{ kind: "result", outcome }} />);
@@ -177,5 +183,56 @@ describe("render smoke", () => {
     const card = buildCardModel(s, outcome);
     expect(cardShareText(card)).toContain("LTV:CAC");
     expect(await renderCardPng(card)).toBeNull();
+  });
+
+  it("renders every character in every expression as a labelled inline SVG with no images", () => {
+    const characters: readonly CharacterId[] = ["founder", "lich", "auditorOfAshes", "venomVc", "hydraOfRivals", "reaperOfRegulators"];
+    for (const c of characters) {
+      const faces = new Set<string>();
+      for (const e of EXPRESSIONS) {
+        const html = renderToStaticMarkup(<CharacterPortrait character={c} expression={e} size={96} />);
+        expect(html, `${c}/${e}`).toContain('role="img"');
+        expect(html).toContain(`aria-label="${characterName(c)} portrait, expression: ${e}"`);
+        expect(html).toContain(`data-expression="${e}"`);
+        expect(html).not.toMatch(/<image|<img|href=|xlink:href|url\((?!#)/);
+        expect(html).not.toContain("portrait-idle");
+        faces.add(html.replace(/glow-[A-Za-z0-9]+|aura-[A-Za-z0-9]+/g, ""));
+      }
+      expect(faces.size, `${c} faces differ`).toBe(EXPRESSIONS.length);
+    }
+    expect(characterName("venomVc")).toBe("The CAC Leviathan");
+    expect(getBoss("hydraOfRivals").name).toBe("The Churn Banshee");
+  });
+
+  it("gives each boss a distinct silhouette", () => {
+    const art = (id: CharacterId) => renderToStaticMarkup(<CharacterPortrait character={id} expression="menacing" />).replace(/glow-[A-Za-z0-9]+|aura-[A-Za-z0-9]+/g, "");
+    const all = ["auditorOfAshes", "venomVc", "hydraOfRivals", "reaperOfRegulators"].map((id) => art(id as CharacterId));
+    expect(new Set(all).size).toBe(4);
+  });
+
+  it("shows the Founder, Lich and boss faces in the game screens", () => {
+    const s = afterResolve();
+    const turn = s.history[s.history.length - 1];
+    expect(renderToStaticMarkup(<AdvisorWhisper text="Hello" expression="panicked" />)).toContain("Founder Necromancer portrait, expression: panicked");
+    expect(renderToStaticMarkup(<CommandDeck state={createDemoState()} busy={false} onResolve={noop} />)).toContain("Founder Necromancer portrait");
+    expect(renderToStaticMarkup(<MonthReport turn={turn} why={[]} onShake={noop} onContinue={noop} />)).toContain("Market Lich portrait");
+    expect(renderToStaticMarkup(<EventModal turn={turn} bossNext onShake={noop} onContinue={noop} />)).toContain("Market Lich portrait");
+    const common = { bossId: "venomVc" as const, turn, month: 6, onShake: noop, onBegin: noop, onAnswer: noop, onContinue: noop };
+    expect(renderToStaticMarkup(<BossBattle {...common} step={{ kind: "intro" }} />)).toContain("The CAC Leviathan portrait, expression: menacing");
+    const lose = { victory: false, thresholdsMet: [false, false], answer: "wrong" as const, optionIndex: 1, xp: 0, relic: null };
+    const win = { ...lose, victory: true, answer: "best" as const, relic: "relic-venom-fang" };
+    const boss = getBoss("venomVc");
+    expect(renderToStaticMarkup(<BossResult boss={boss} outcome={lose} isFinal={false} onContinue={noop} />)).toContain("expression: triumphant");
+    expect(renderToStaticMarkup(<BossResult boss={boss} outcome={win} isFinal={false} onContinue={noop} />)).toContain("expression: defeated");
+    expect(renderToStaticMarkup(<FounderCard state={s} outcome={{ kind: "finalDeath", month: 3 }} />)).toContain("expression: defeated");
+    expect(renderToStaticMarkup(<PostMortem state={s} outcome={{ kind: "finalDeath", month: 3 }} onReplay={noop} />)).toContain("Founder Necromancer portrait, expression: defeated");
+  });
+
+  it("disables the TopBar Codex button while the shared shortcut gate is closed", () => {
+    const s = createDemoState();
+    const open = renderToStaticMarkup(<TopBar state={s} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />);
+    const blocked = renderToStaticMarkup(<TopBar state={s} codexBlocked onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />);
+    expect(/<button[^>]*disabled=""[^>]*>[^<]*<svg[\s\S]*?<\/svg> Codex/.test(blocked)).toBe(true);
+    expect(/<button[^>]*disabled=""[^>]*>[^<]*<svg[\s\S]*?<\/svg> Codex/.test(open)).toBe(false);
   });
 });

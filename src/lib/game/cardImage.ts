@@ -1,6 +1,8 @@
 import { getClass } from "@/data/classes";
 import { selectArchetype } from "./archetype";
 import { money } from "./format";
+import { founderCardExpression, type Expression } from "./portrait";
+import { drawFounderPortrait } from "./portraitCanvas";
 import type { GameState, RunOutcome } from "./types";
 import { rankFor, totalXp } from "./xp";
 
@@ -10,6 +12,8 @@ export interface CardModel {
   readonly name: string;
   readonly blurb: string;
   readonly rank: string;
+  /** Founder Necromancer face drawn on the card. */
+  readonly expression: Expression;
   readonly stats: ReadonlyArray<readonly [string, string]>;
 }
 
@@ -23,6 +27,7 @@ export function buildCardModel(state: GameState, outcome: RunOutcome): CardModel
     name: a.name,
     blurb: a.blurb,
     rank: rankFor(total).title,
+    expression: founderCardExpression(outcome),
     stats: [
       ["Final cash", money(state.venture.cash)],
       ["Months", `${state.history.length} / 12`],
@@ -90,31 +95,33 @@ export function drawCard(card: CardModel): HTMLCanvasElement | null {
   ctx.fillText(card.rarity.toUpperCase(), 680, 100);
   ctx.textAlign = "left";
 
+  drawFounderPortrait(ctx, 375, 220, 200, card.expression);
+
   ctx.fillStyle = "#fef3c7";
-  ctx.font = "bold 64px Georgia, serif";
-  let y = 190;
+  ctx.font = "bold 60px Georgia, serif";
+  let y = 370;
   for (const l of wrap(ctx, card.name, 610)) {
     ctx.fillText(l, 70, y);
-    y += 70;
+    y += 64;
   }
-  ctx.font = "italic 30px Georgia, serif";
-  y += 10;
+  ctx.font = "italic 28px Georgia, serif";
+  y += 4;
   for (const l of wrap(ctx, card.blurb, 610)) {
     ctx.fillText(l, 70, y);
-    y += 42;
+    y += 38;
   }
 
-  y = Math.max(y + 40, 560);
+  y = Math.max(y + 30, 600);
   ctx.fillStyle = "#e7e5e4";
-  ctx.font = "32px sans-serif";
+  ctx.font = "30px sans-serif";
   for (const [k, v] of card.stats) {
     ctx.textAlign = "left";
     ctx.fillText(k, 70, y);
     ctx.textAlign = "right";
-    ctx.font = "bold 32px sans-serif";
+    ctx.font = "bold 30px sans-serif";
     ctx.fillText(v, 680, y);
-    ctx.font = "32px sans-serif";
-    y += 58;
+    ctx.font = "30px sans-serif";
+    y += 50;
   }
   ctx.textAlign = "center";
   ctx.fillStyle = "#34d399";

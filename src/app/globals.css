@@ -198,3 +198,51 @@ body {
     box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.6);
   }
 }
+
+/* Character portraits: idle breathing, rim flicker, phylactery pulse. Only when motion is allowed. */
+.portrait-idle,
+.portrait-smoke,
+.portrait-pulse,
+.portrait-flicker,
+.portrait-roar {
+  transform-box: fill-box;
+}
+@keyframes portrait-breathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-3px) scale(1.012, 1.02); }
+}
+@keyframes portrait-flicker {
+  0%, 100% { opacity: 0.85; }
+  18% { opacity: 0.35; }
+  34% { opacity: 1; }
+  52% { opacity: 0.5; }
+  71% { opacity: 0.95; }
+}
+@keyframes portrait-pulse {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+@keyframes portrait-smoke {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes portrait-roar {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-idle { transform-origin: 50% 100%; animation: portrait-breathe 4.8s ease-in-out infinite; }
+  .portrait-flicker { animation: portrait-flicker 1.2s ease-in-out infinite; }
+  .portrait-pulse { animation: portrait-pulse 2.2s ease-in-out infinite; }
+  .portrait-smoke { animation: portrait-smoke 5s ease-in-out infinite; }
+  .portrait-roar { animation: portrait-roar 0.7s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-idle,
+  .portrait-flicker,
+  .portrait-pulse,
+  .portrait-smoke,
+  .portrait-roar {
+    animation: none;
+  }
+}

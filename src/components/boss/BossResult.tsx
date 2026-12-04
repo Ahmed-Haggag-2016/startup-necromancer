@@ -4,9 +4,11 @@ import { useEffect } from "react";
 import { Crown, Skull } from "lucide-react";
 import { getDilemma } from "@/data/dilemmas";
 import { getRelic } from "@/data/relics";
+import { CharacterPortrait } from "@/components/ui/CharacterPortrait";
 import { BurstCanvas } from "@/components/ui/BurstCanvas";
 import { BTN_GOLD, BTN_RED } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
+import { bossExpression } from "@/lib/game/portrait";
 import { BOSS_DEFEAT_CASH_PENALTY, BOSS_DEFEAT_MORALE_PENALTY } from "@/lib/game/bosses";
 import type { Boss, BossOutcome } from "@/lib/game/types";
 
@@ -18,6 +20,7 @@ export interface BossResultProps {
 }
 
 export function BossResult({ boss, outcome, isFinal, onContinue }: BossResultProps) {
+  const face = bossExpression(outcome.victory ? "defeated" : "playerFailed");
   const relic = outcome.relic ? getRelic(outcome.relic) : undefined;
   const dilemma = getDilemma(boss.dilemmaId);
   const chosen = dilemma && outcome.optionIndex !== null ? dilemma.options[outcome.optionIndex] : undefined;
@@ -42,14 +45,22 @@ export function BossResult({ boss, outcome, isFinal, onContinue }: BossResultPro
       ) : (
         <div aria-hidden className="anim-defeat-pulse defeat-vignette pointer-events-none fixed inset-0 z-40" />
       )}
-      <h2 className={`font-display text-5xl ${outcome.victory ? "text-amber-300 drop-shadow-[0_0_14px_rgba(245,158,11,0.8)]" : "text-red-400"}`}>
-        {outcome.victory ? "VICTORY" : "DEFEAT"}
-      </h2>
-      <p className="text-stone-200">
-        {outcome.victory
-          ? `${boss.name} crumbles. The boardroom falls silent.`
-          : `${boss.name} laughs. Your venture takes the hit, but the run continues.`}
-      </p>
+      <div className="flex items-center gap-4">
+        <div className="shrink-0 text-center">
+          <CharacterPortrait character={boss.id} expression={face} size={128} />
+          <div data-testid="boss-result-mood" className="text-[10px] font-bold uppercase tracking-widest text-stone-300">{face}</div>
+        </div>
+        <div>
+          <h2 className={`font-display text-5xl ${outcome.victory ? "text-amber-300 drop-shadow-[0_0_14px_rgba(245,158,11,0.8)]" : "text-red-400"}`}>
+            {outcome.victory ? "VICTORY" : "DEFEAT"}
+          </h2>
+          <p className="text-stone-200">
+            {outcome.victory
+              ? `${boss.name} crumbles. The boardroom falls silent.`
+              : `${boss.name} laughs. Your venture takes the hit, but the run continues.`}
+          </p>
+        </div>
+      </div>
 
       <ul className="space-y-1 text-sm">
         {boss.thresholds.map((t, i) => (

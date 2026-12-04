@@ -1,7 +1,9 @@
-import { ltv, ltvToCac, runwayMonths } from "@/lib/economics";
+import { ltv, ltvToCac, NO_CAC_RATIO, runwayMonths } from "@/lib/economics";
+import { money } from "./format";
+import { vitals } from "./preview";
 import type { TurnMetrics, Venture } from "./types";
 
-export type CoachRule = "runway" | "ltvToCac" | "churn" | "healthy";
+export type CoachRule = "runway" | "ltvToCac" | "churn" | "loss" | "healthy";
 
 export interface CoachTip {
   readonly rule: CoachRule;
@@ -41,6 +43,15 @@ export function coachTip(venture: Venture, last: TurnMetrics | null): CoachTip {
     return {
       rule: "churn",
       text: `Churn is ${(churn * 100).toFixed(1)}% a month, which shrinks LTV. Put mana into Wellness and R&D to keep customers.`,
+    };
+  }
+  // Never call a venture healthy while it is losing cash each month.
+  const net = last ? last.netCashFlow : vitals(venture, undefined).netCashFlow;
+  if (net < 0) {
+    const cap = ratio >= NO_CAC_RATIO ? "far more than" : `${ratio.toFixed(1)}x`;
+    return {
+      rule: "loss",
+      text: `You're losing ${money(-net)}/mo, but each customer is worth ${cap} what they cost to win. Keep growing, and trim operating spend or lift price until net cash flow turns positive.`,
     };
   }
   return {

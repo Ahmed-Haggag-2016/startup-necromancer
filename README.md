@@ -8,10 +8,11 @@ Resurrect a dying startup in 12 months. Startup Necromancer is a dark-fantasy RP
 2. Each of the 12 months, set your price in the **Pricing Alchemy** slider (a live elasticity preview shows demand, Soul Income and gross profit), split your **Mana Pool** across R&D, Marketing, Team Wellness and Debt Banishment, and optionally cast one of three **Dark Rituals**.
 3. Click **Resolve the Month**. You get a month report with floating `+$` and `+XP` popups, then the **Market Lich** event and a **Founder Rule** card that explains the real economic rule behind it.
 4. Profitable months build a **combo** (x1.5 at 2 months, x2.0 at 4, x3.0 at 6) that multiplies XP.
-5. On months 3, 6, 9 and 12 a **Boardroom Boss** attacks. Your numbers must meet its thresholds, then you answer a strategic dilemma in 15 seconds. Win to loot a Legendary Relic and 500 XP (times your combo). Lose and you take a cash and morale penalty, but the run goes on.
-6. Open the **Codex of Mastery** any time to see relics, six-pillar Business IQ progress and the real-world formulas.
-7. Stuck? The **next-move coach** chip suggests one plain-English action, and the **Why did that happen?** panel explains every change. Press `?` for keyboard shortcuts.
-8. Finish with a **Post-Mortem Autopsy**, lessons learned, a chart of your run and a collectible **Founder Card** you can save as an image to share.
+5. On months 3, 6, 9 and 12 a **Boardroom Boss** (the Liquidity Reaper, CAC Leviathan, Churn Banshee and Valuation Overlord) attacks. Your numbers must meet its thresholds, then you answer a strategic dilemma in 15 seconds. Win to loot a Legendary Relic and 500 XP (times your combo). Lose and you take a cash and morale penalty, but the run goes on.
+6. **Faces react to you.** The Founder Necromancer in the Advisor Whisper panics when runway drops under 3 months or Team Sanity under 35%, schemes while you drag a slider, and grins on profit. The Market Lich glares from every Month Report and event, and each boss roars, cracks when your numbers meet its thresholds, and shatters when beaten. All portraits are procedural SVG, with no image files, and honor reduced motion.
+7. Open the **Codex of Mastery** any time to see relics, six-pillar Business IQ progress and the real-world formulas.
+8. Stuck? The **next-move coach** chip suggests one plain-English action, and the **Why did that happen?** panel explains every change. Press `?` for keyboard shortcuts.
+9. Finish with a **Post-Mortem Autopsy**, lessons learned, a chart of your run and a collectible **Founder Card** you can save as an image to share.
 
 **Guided Mode** is ON by default: months 1-3 teach pricing and cash survival, months 4-6 unlock Product R&D and Marketing, months 7-12 unlock Team Wellness, Debt Banishment and Dark Rituals, with an Advisor Whisper banner explaining each step. Use the top bar toggle to switch to **Full Sandbox** at any time.
 
@@ -105,7 +106,7 @@ The wow layer (ember canvas, soul-burst rituals, resurrection effects, heartbeat
 
 ```
 src/app/                 page.tsx (renders GameRoot), api/simulate-turn/route.ts
-src/components/          hud, deck, stage, boss, codex, end, start, ui
+src/components/          hud, deck, stage, boss, codex, end, start, ui (CharacterPortrait: procedural SVG faces)
 src/lib/economics/       pure formulas (LTV, LTV:CAC, payback, elasticity, runway)
 src/lib/game/            types, reducer, simulateTurn, bosses, persistence, validation
 src/lib/audio/           Web Audio engine and sound recipes

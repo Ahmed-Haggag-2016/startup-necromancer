@@ -42,3 +42,26 @@ describe("coachTip", () => {
     expect(coachTip(healthy(), metrics({ runway: { kind: "undying" } })).rule).toBe("healthy");
   });
 });
+
+describe("coachTip while losing cash", () => {
+  const losing = { runway: { kind: "finite" as const, months: 9 }, netCashFlow: -1500 };
+  it("never says healthy while net cash flow is negative", () => {
+    // LTV = 1600; CAC 240 gives 6.7:1, so the ratio is fine but the vault is bleeding
+    const tip = coachTip({ ...healthy(), cac: 240 }, metrics(losing));
+    expect(tip.rule).toBe("loss");
+    expect(tip.text).toContain("losing $1,500/mo");
+    expect(tip.text).toContain("6.7x");
+    expect(tip.text.toLowerCase()).not.toContain("healthy");
+  });
+  it("still flags a leaky funnel or churn before the loss note", () => {
+    expect(coachTip({ ...healthy(), cac: 1000 }, metrics(losing)).rule).toBe("ltvToCac");
+    expect(coachTip({ ...healthy(), cac: 50 }, metrics({ ...losing, churn: 0.15 })).rule).toBe("churn");
+  });
+  it("uses the no-spend baseline cash flow in month 1", () => {
+    const broke = { ...healthy(), cac: 240, customers: 1, fixedCosts: 50000 };
+    expect(coachTip(broke, null).rule).toBe("loss");
+  });
+  it("is healthy again once cash flow is positive", () => {
+    expect(coachTip({ ...healthy(), cac: 240 }, metrics({ runway: { kind: "undying" }, netCashFlow: 10 })).rule).toBe("healthy");
+  });
+});

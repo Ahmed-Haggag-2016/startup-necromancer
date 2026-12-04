@@ -4,9 +4,9 @@ export const BOSSES: readonly Boss[] = [
   {
     id: "auditorOfAshes",
     month: 3,
-    name: "The Auditor of Ashes",
-    title: "Keeper of the Burned Ledgers",
-    taunt: "Your books are smoke and your vault is dust. Show me the runway, necromancer.",
+    name: "The Liquidity Reaper",
+    title: "Collector of Empty Vaults",
+    taunt: "Your vault is dust and your days are numbered. Show me the runway, necromancer.",
     pillar: "finance",
     thresholds: [
       { metric: "runway", op: "gte", value: 3, label: "Runway of at least 3 months" },
@@ -20,8 +20,8 @@ export const BOSSES: readonly Boss[] = [
   {
     id: "venomVc",
     month: 6,
-    name: "Venom the VC",
-    title: "Serpent of Sand Hill Road",
+    name: "The CAC Leviathan",
+    title: "Devourer of Ad Budgets",
     taunt: "Growth at any cost, they say. But what does each soul cost you?",
     pillar: "negotiation",
     thresholds: [
@@ -36,25 +36,25 @@ export const BOSSES: readonly Boss[] = [
   {
     id: "hydraOfRivals",
     month: 9,
-    name: "The Hydra of Rivals",
-    title: "Many Heads, One Price War",
-    taunt: "Cut one rival and two more rise. Can your margin survive my bite?",
+    name: "The Churn Banshee",
+    title: "Wailer of Empty Seats",
+    taunt: "Every customer who leaves hears my song. Can you keep your souls from fleeing?",
     pillar: "pricing",
     thresholds: [
-      { metric: "grossMargin", op: "gte", value: 0.25, label: "Gross margin of at least 25%" },
+      { metric: "churn", op: "lte", value: 0.07, label: "Monthly churn at most 7%" },
       { metric: "mrr", op: "gte", value: 10000, label: "Soul Income of at least $10,000" },
     ],
     dilemmaId: "dilemma-hydra",
     lesson:
-      "In a price war, a price cut must be offset by volume. With elasticity near 1.5 and a thin margin, defend value instead of matching cuts.",
+      "Churn is the silent killer: LTV = ARPU x gross margin / churn, so every point of churn you shave lifts lifetime value. In a price war, defend value instead of matching cuts.",
     legendaryRelic: "relic-hydra-aegis",
   },
   {
     id: "reaperOfRegulators",
     month: 12,
-    name: "Reaper of the Regulators",
-    title: "Harbinger of the Final Audit",
-    taunt: "Every venture ends in my hands. Prove yours deserves another year.",
+    name: "The Valuation Overlord",
+    title: "Lord of the Final Term Sheet",
+    taunt: "Every venture is priced in my hands. Prove yours deserves another year.",
     pillar: "negotiation",
     thresholds: [
       { metric: "runway", op: "gte", value: 4, label: "Runway of at least 4 months" },
@@ -63,7 +63,7 @@ export const BOSSES: readonly Boss[] = [
     ],
     dilemmaId: "dilemma-reaper",
     lesson:
-      "Compare the expected value of fighting with a certain settlement, and use your best alternative as leverage.",
+      "Valuation is leverage: compare the expected value of fighting with a certain settlement, and use your best alternative (BATNA) to negotiate.",
     legendaryRelic: "relic-reaper-scythe",
   },
 ];

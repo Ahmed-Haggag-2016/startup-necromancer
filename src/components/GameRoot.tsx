@@ -21,7 +21,7 @@ import { quizForMonth } from "@/data/quiz";
 import { explainTurn } from "@/lib/game/explain";
 import { createVenture, initialState, reducer } from "@/lib/game/reducer";
 import { resolveTurn } from "@/lib/game/resolveTurn";
-import { shortcutAction } from "@/lib/game/shortcuts";
+import { canOpenCodex, shortcutAction } from "@/lib/game/shortcuts";
 import {
   clearSave,
   loadCodex,
@@ -228,7 +228,7 @@ export function GameRoot() {
   return (
     <ShakeLayer trigger={shake} className="min-h-screen">
       <AmbientCanvas />
-      <TopBar state={state} onOpenCodex={() => setCodexOpen(true)} onToggleGuided={() => dispatch({ kind: "SET_GUIDED", guided: !state.guided })} onSkipToBoss={() => dispatch({ kind: "SKIP_TO_BOSS" })} />
+      <TopBar state={state} codexBlocked={!canOpenCodex({ helpOpen, onStart: false })} onOpenCodex={() => { if (canOpenCodex({ helpOpen, onStart: false })) setCodexOpen(true); }} onToggleGuided={() => dispatch({ kind: "SET_GUIDED", guided: !state.guided })} onSkipToBoss={() => dispatch({ kind: "SKIP_TO_BOSS" })} />
       <main className={`mx-auto grid max-w-7xl gap-4 p-4 ${showDeck ? "lg:grid-cols-[22rem_1fr]" : ""}`}>
         {showDeck ? <CommandDeck key={state.month} state={state} busy={busy} onResolve={onResolve} /> : null}
         <div className="min-w-0">{stage}</div>

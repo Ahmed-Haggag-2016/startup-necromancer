@@ -4,10 +4,12 @@ import { useEffect } from "react";
 import { RotateCcw, Skull, Trophy } from "lucide-react";
 import { getCard } from "@/data/grimoire";
 import { getEvent } from "@/data/events";
+import { CharacterPortrait } from "@/components/ui/CharacterPortrait";
 import { Tablet } from "@/components/ui/Tablet";
 import { BTN_GOLD } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
 import { money, signedMoney } from "@/lib/game/format";
+import { founderCardExpression } from "@/lib/game/portrait";
 import { PILLARS, type GameState, type Pillar, type RunOutcome, type TurnResult } from "@/lib/game/types";
 import { PILLAR_LABELS, weakestPillar } from "@/lib/game/xp";
 import { PILLAR_XP_MAX } from "@/data/ranks";
@@ -80,6 +82,7 @@ export function PostMortem({ state, outcome, onReplay }: PostMortemProps) {
     <div className="space-y-4">
       <Tablet className={survived ? "border-amber-500" : "border-red-800"} aria-label="Result">
         <div className="flex items-center gap-3">
+          <CharacterPortrait character="founder" expression={founderCardExpression(outcome)} size={96} />
           {survived ? <Trophy className="text-amber-300" size={36} aria-hidden /> : <Skull className="text-red-400" size={36} aria-hidden />}
           <div>
             <h2 className={`font-display text-5xl ${survived ? "text-amber-300" : "text-red-400"}`}>
