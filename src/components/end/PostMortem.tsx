@@ -82,7 +82,7 @@ export function PostMortem({ state, outcome, onReplay }: PostMortemProps) {
     <div className="space-y-4">
       <Tablet className={survived ? "border-amber-500" : "border-red-800"} aria-label="Result">
         <div className="flex items-center gap-3">
-          <CharacterPortrait character="founder" expression={founderCardExpression(outcome)} size={96} />
+          <CharacterPortrait character="founder" expression={founderCardExpression(outcome)} size={176} className="h-auto max-w-[36vw]" />
           {survived ? <Trophy className="text-amber-300" size={36} aria-hidden /> : <Skull className="text-red-400" size={36} aria-hidden />}
           <div>
             <h2 className={`font-display text-5xl ${survived ? "text-amber-300" : "text-red-400"}`}>

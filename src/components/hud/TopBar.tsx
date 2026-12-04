@@ -1,9 +1,10 @@
 "use client";
 
-import { BookOpen, Compass, FastForward } from "lucide-react";
+import { BookOpen, Clapperboard, Compass, FastForward } from "lucide-react";
 import { runwayMonths } from "@/lib/economics";
 import { bossForMonth } from "@/data/bosses";
 import { effectiveStage } from "@/lib/game/guide";
+import { directorAvailable } from "@/lib/game/shortcuts";
 import { vitals } from "@/lib/game/preview";
 import type { GameState } from "@/lib/game/types";
 import { BTN_GHOST, BTN_GOLD } from "@/components/ui/styles";
@@ -22,9 +23,12 @@ export interface TopBarProps {
   readonly codexBlocked?: boolean;
   readonly onToggleGuided: () => void;
   readonly onSkipToBoss: () => void;
+  /** Opens the Director panel. The button shows only in Full Sandbox and demo runs. */
+  readonly onToggleDirector?: () => void;
+  readonly directorOpen?: boolean;
 }
 
-export function TopBar({ state, onOpenCodex, codexBlocked = false, onToggleGuided, onSkipToBoss }: TopBarProps) {
+export function TopBar({ state, onOpenCodex, codexBlocked = false, onToggleGuided, onSkipToBoss, onToggleDirector, directorOpen = false }: TopBarProps) {
   const v = vitals(state.venture, state.history[state.history.length - 1]);
   const stage = effectiveStage(state);
   const canSkip = state.phase.kind === "planning" && bossForMonth(state.month) !== undefined;
@@ -35,7 +39,7 @@ export function TopBar({ state, onOpenCodex, codexBlocked = false, onToggleGuide
       {stage >= 2 ? <PowerMeter ratio={v.ltvToCac} /> : null}
       {stage >= 2 ? <ComboStreak streak={state.streak} /> : null}
       <IqBar xp={state.xp} />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           aria-pressed={state.guided}
@@ -53,6 +57,17 @@ export function TopBar({ state, onOpenCodex, codexBlocked = false, onToggleGuide
             className={`${BTN_GOLD} !px-3 !py-2 text-sm`}
           >
             <FastForward size={16} aria-hidden /> Skip to Boss
+          </button>
+        ) : null}
+        {onToggleDirector && directorAvailable(state) ? (
+          <button
+            type="button"
+            aria-pressed={directorOpen}
+            onClick={onToggleDirector}
+            title="Skip ahead to each boss and switch the Founder's mood (D)"
+            className={`${BTN_GHOST} !px-3 !py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-400 ${directorOpen ? "!border-emerald-500 text-emerald-200" : ""}`}
+          >
+            <Clapperboard size={16} aria-hidden /> Director
           </button>
         ) : null}
         <ModeBadge mode={state.mode} />

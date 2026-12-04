@@ -324,6 +324,9 @@ export interface GameState {
   readonly quiz: readonly QuizRecord[];
 }
 
+/** Real-state mood scenarios the player can load from the planning screen. */
+export type ScenarioId = "thriving" | "steady" | "cashCrunch" | "bankrupt";
+
 export type Action =
   | { readonly kind: "START_GAME"; readonly classId: ClassId; readonly seed: number }
   | { readonly kind: "START_DEMO" }
@@ -338,6 +341,8 @@ export type Action =
   | { readonly kind: "QUIZ_ANSWER"; readonly quizId: string; readonly choice: number }
   | { readonly kind: "QUIZ_SKIP"; readonly month: number }
   | { readonly kind: "SKIP_TO_BOSS" }
+  | { readonly kind: "JUMP_TO_BOSS" }
+  | { readonly kind: "APPLY_SCENARIO"; readonly scenario: ScenarioId }
   | { readonly kind: "REPLAY" };
 
 export interface CodexState {

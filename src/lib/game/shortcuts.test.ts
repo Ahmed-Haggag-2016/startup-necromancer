@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canOpenCodex, shortcutAction, type ShortcutContext } from "./shortcuts";
+import { canOpenCodex, canOpenDirector, directorAvailable, shortcutAction, type ShortcutContext } from "./shortcuts";
 
 const key = (k: string, mods: { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean } = {}) => ({
   key: k,
@@ -8,7 +8,7 @@ const key = (k: string, mods: { ctrlKey?: boolean; metaKey?: boolean; altKey?: b
   altKey: false,
   ...mods,
 });
-const base: ShortcutContext = { typing: false, helpOpen: false, codexOpen: false, onStart: false };
+const base: ShortcutContext = { typing: false, helpOpen: false, codexOpen: false, onStart: false, directorAvailable: true };
 
 describe("shortcutAction", () => {
   it("toggles help and the Codex on the main screen", () => {
@@ -43,5 +43,26 @@ describe("canOpenCodex", () => {
         expect(shortcutAction(key("c"), ctx) === "toggleCodex").toBe(canOpenCodex(ctx));
       }
     }
+  });
+});
+
+describe("Director shortcut", () => {
+  it("toggles with D when available", () => {
+    expect(shortcutAction(key("d"), base)).toBe("toggleDirector");
+    expect(shortcutAction(key("D"), base)).toBe("toggleDirector");
+  });
+  it("is gated like the Codex and hidden in Guided Mode", () => {
+    expect(shortcutAction(key("d"), { ...base, directorAvailable: false })).toBeNull();
+    expect(shortcutAction(key("d"), { ...base, helpOpen: true })).toBeNull();
+    expect(shortcutAction(key("d"), { ...base, codexOpen: true })).toBeNull();
+    expect(shortcutAction(key("d"), { ...base, onStart: true })).toBeNull();
+    expect(shortcutAction(key("d"), { ...base, typing: true })).toBeNull();
+    expect(shortcutAction(key("d", { ctrlKey: true }), base)).toBeNull();
+    expect(canOpenDirector(base)).toBe(true);
+  });
+  it("is available in demo or Full Sandbox only", () => {
+    expect(directorAvailable({ isDemo: true, guided: true })).toBe(true);
+    expect(directorAvailable({ isDemo: false, guided: false })).toBe(true);
+    expect(directorAvailable({ isDemo: false, guided: true })).toBe(false);
   });
 });

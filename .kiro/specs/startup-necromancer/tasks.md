@@ -122,3 +122,6 @@ Sequential checklist. Each task leaves the repo building. Gate after every task 
   - [x] 20.1 `portrait.ts` pure expression logic with tests, `useReducedMotion`, `CharacterPortrait` with six expressions for Founder, Lich and four bosses.
   - [x] 20.2 Wire portraits into Advisor Whisper, Month Report, Event Modal, Boss Battle, Boss Result, Post-Mortem and the Founder Card (DOM and canvas).
   - [x] 20.3 Rename bosses by metric, rewrite dilemmas as thought experiments, coach loss rule, shared Codex gate, DPR-aware ember canvas, tests.
+- [x] 21. Director Panel and larger portraits (Requirement 18)
+  - [x] 21.1 `DirectorPanel`, TopBar button, D shortcut with tests, GameRoot and CommandDeck wiring.
+  - [x] 21.2 Enlarge portraits across screens with responsive max widths, render tests.

@@ -73,7 +73,7 @@ export function BossBattle({ bossId, step, turn, month, onShake, onBegin, onAnsw
       <div className="text-xs uppercase tracking-[0.3em] text-red-400">Boardroom Boss Battle, Month {boss.month}</div>
       <div className="flex items-center gap-5">
         <div className="shrink-0 text-center">
-          <CharacterPortrait character={bossId} expression={face} size={step.kind === "intro" ? 160 : 112} />
+          <CharacterPortrait character={bossId} expression={face} size={step.kind === "intro" ? 260 : 176} className="h-auto max-w-[38vw]" />
           <div data-testid="boss-mood" className={`text-[10px] font-bold uppercase tracking-widest ${look.text}`}>{face}</div>
         </div>
         <div>

@@ -377,3 +377,64 @@ describe("guided campaign mode", () => {
     expect(reducer(m1, { kind: "SKIP_TO_BOSS" })).toBe(m1);
   });
 });
+
+describe("JUMP_TO_BOSS", () => {
+  function planningAt(month: number): GameState {
+    let s: GameState = { ...createInitialState("ghostSaas", 11), phase: { kind: "planning" } };
+    while (s.month < month) {
+      s = reducer(s, { kind: "TURN_RESOLVED", response: { mode: "offline", result: simulateTurn(requestFor(s)) } });
+      s = reducer(reducer(s, { kind: "DISMISS_REPORT" }), { kind: "DISMISS_EVENT" });
+      if (s.phase.kind === "boss") s = { ...s, phase: { kind: "boss", bossId: s.phase.bossId, step: { kind: "intro" } } };
+      if (s.phase.kind === "boss") s = { ...s, month: s.month + 1, phase: { kind: "planning" } };
+    }
+    return s;
+  }
+
+  it.each([
+    [1, 3],
+    [3, 3],
+    [4, 6],
+    [7, 9],
+    [10, 12],
+  ])("from month %i lands on the boss intro of month %i", (from, to) => {
+    const s = reducer(planningAt(from), { kind: "JUMP_TO_BOSS" });
+    expect(s.phase.kind).toBe("boss");
+    expect(s.month).toBe(to);
+    if (s.phase.kind === "boss") expect(s.phase.step.kind).toBe("intro");
+    expect(s.history.length).toBe(to - from + 1 + (from - 1));
+  });
+
+  it("is deterministic for the same seed", () => {
+    const a = reducer(planningAt(4), { kind: "JUMP_TO_BOSS" });
+    const b = reducer(planningAt(4), { kind: "JUMP_TO_BOSS" });
+    expect(a).toEqual(b);
+  });
+
+  it("advances from a boss result to the next boss", () => {
+    let s = reducer(planningAt(1), { kind: "JUMP_TO_BOSS" });
+    s = reducer(s, { kind: "BOSS_BEGIN_DILEMMA" });
+    s = reducer(s, { kind: "BOSS_ANSWER", optionIndex: 0 });
+    s = reducer(s, { kind: "JUMP_TO_BOSS" });
+    expect(s.phase.kind).toBe("boss");
+    expect(s.month).toBe(6);
+  });
+
+  it("is a no-op after the last boss, in the wrong phase, or on the final result", () => {
+    const start = createInitialState("ghostSaas", 1);
+    expect(reducer(start, { kind: "JUMP_TO_BOSS" })).toBe(start);
+    let s = reducer(planningAt(10), { kind: "JUMP_TO_BOSS" });
+    s = reducer(s, { kind: "BOSS_BEGIN_DILEMMA" });
+    s = reducer(s, { kind: "BOSS_ANSWER", optionIndex: 0 });
+    expect(reducer(s, { kind: "JUMP_TO_BOSS" })).toBe(s);
+    const intro = reducer(planningAt(1), { kind: "JUMP_TO_BOSS" });
+    expect(reducer(intro, { kind: "JUMP_TO_BOSS" })).toBe(intro);
+  });
+
+  it("stops at the post-mortem when cash runs out", () => {
+    const s0 = planningAt(1);
+    const broke: GameState = { ...s0, venture: { ...s0.venture, cash: 10, fixedCosts: 500000 } };
+    const s = reducer(broke, { kind: "JUMP_TO_BOSS" });
+    expect(s.phase.kind).toBe("postMortem");
+    expect(s.month).toBeLessThan(3 + 1);
+  });
+});

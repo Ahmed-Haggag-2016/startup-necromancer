@@ -14,6 +14,7 @@ import { ResurrectionFx } from "./ui/ResurrectionFx";
 import { SFX_RECIPES, runSfx } from "@/lib/audio/sfx";
 import { GameRoot } from "./GameRoot";
 import { TopBar } from "./hud/TopBar";
+import { DirectorPanel } from "./hud/DirectorPanel";
 import { AdvisorWhisper } from "./deck/AdvisorWhisper";
 import { FounderCard } from "./end/FounderCard";
 import { BossResult } from "./boss/BossResult";
@@ -234,5 +235,39 @@ describe("render smoke", () => {
     const blocked = renderToStaticMarkup(<TopBar state={s} codexBlocked onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />);
     expect(/<button[^>]*disabled=""[^>]*>[^<]*<svg[\s\S]*?<\/svg> Codex/.test(blocked)).toBe(true);
     expect(/<button[^>]*disabled=""[^>]*>[^<]*<svg[\s\S]*?<\/svg> Codex/.test(open)).toBe(false);
+  });
+
+  it("renders the Director panel with four bosses and five moods", () => {
+    const demo = createDemoState();
+    const html = renderToStaticMarkup(<DirectorPanel state={demo} onJump={noop} onScenario={noop} onScheme={noop} onClose={noop} />);
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain("Summon a Boss");
+    for (const b of ["Liquidity Reaper", "CAC Leviathan", "Churn Banshee", "Valuation Overlord"]) expect(html).toContain(b);
+    expect(html).toContain("Next Boss (+3 months)");
+    for (const m of ["Thriving Horde", "Steady Crypt", "Scheming Hour", "Cash Crunch", "Bankrupt Grave"]) expect(html).toContain(m);
+    expect(html.match(/data-scenario=/g)).toHaveLength(5);
+    // Only the next boss is enabled; moods are enabled while planning.
+    expect(html.match(/disabled=""/g)?.length ?? 0).toBe(3);
+    const reporting = { ...demo, phase: { kind: "event", eventId: "x" } as const };
+    const off = renderToStaticMarkup(<DirectorPanel state={reporting} onJump={noop} onScenario={noop} onScheme={noop} onClose={noop} />);
+    expect(off.match(/disabled=""/g)).toHaveLength(10);
+  });
+
+  it("shows the Director button in demo and Full Sandbox but not Guided Mode", () => {
+    const bar = (s: GameState) => renderToStaticMarkup(<TopBar state={s} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} onToggleDirector={noop} />);
+    const demo = createDemoState();
+    expect(bar({ ...demo, guided: false })).toContain("Director");
+    expect(bar({ ...demo, isDemo: false, guided: false })).toContain("Director");
+    expect(bar({ ...demo, isDemo: false, guided: true })).not.toContain("Director");
+    expect(bar(createInitialState("ghostSaas", 1))).not.toContain("Director");
+  });
+
+  it("renders the characters larger than before", () => {
+    const width = (html: string): number => Number(/<svg[^>]*width="(\d+)"/.exec(html)?.[1] ?? 0);
+    expect(width(renderToStaticMarkup(<AdvisorWhisper text="x" expression="calm" />))).toBeGreaterThanOrEqual(132);
+    const s = afterResolve();
+    const lastTurn = s.history[s.history.length - 1];
+    expect(width(renderToStaticMarkup(<MonthReport turn={lastTurn} why={[]} onShake={noop} onContinue={noop} />))).toBeGreaterThanOrEqual(168);
+    expect(width(renderToStaticMarkup(<EventModal turn={lastTurn} bossNext={false} onShake={noop} onContinue={noop} />))).toBeGreaterThanOrEqual(184);
   });
 });
