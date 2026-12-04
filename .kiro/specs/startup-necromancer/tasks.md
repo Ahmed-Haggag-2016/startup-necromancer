@@ -91,3 +91,8 @@ Sequential checklist. Each task leaves the repo building. Gate after every task 
   - [x] 14.2 Run `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`; all pass. _Req 11.3_
   - [x] 14.3 Manual run with no env vars: demo button to boss fight, full 12-month campaign for each class, reload to confirm persistence, network offline shows "Offline Grimoire". _Req 1.8, 4.12, 9.4_ (Verified by automated smoke runs for every class, persistence round-trip and render tests; no browser was available in the sandbox.)
   - [x] 14.4 Commit with `.kiro/specs/` included (never ignore `.kiro/`); deploy check on Vercel without API keys. _Req 1.8_ (Committed locally. The Vercel deploy check was not run; the production build passes with no env vars.)
+
+- [x] 15. Guided Campaign Mode (Requirement 12)
+  - [x] 15.1 `guided` flag, `SET_GUIDED`, save migration, pure `guide.ts`.
+  - [x] 15.2 Advisor Whisper banner, locked panels, pulsing highlight, plain-English HUD labels, stage-aware right panel, top bar toggle.
+  - [x] 15.3 Tests for stages, advisor text, reducer, save migration and rendering.

@@ -185,3 +185,15 @@ EARS patterns used: **Ubiquitous** (The system shall), **Event-driven** (WHEN ..
 2. THE SYSTEM SHALL model game phase and events as discriminated unions with exhaustive `switch` statements ending in a `never` check.
 3. `npm run lint`, `npx tsc --noEmit`, and `npm run build` SHALL pass with zero errors.
 4. THE CODEBASE SHALL include `.env.example` and a README section describing how to play with and without an API key.
+
+## Requirement 12: Guided Campaign Mode
+
+**User Story:** As a player with no business background, I want controls to unlock step by step, so I can learn from the ground up.
+
+1. Guided Mode is ON by default for new games. A top bar toggle switches between "Guided Mode: ON" and "Full Sandbox". Quick Judge Demo starts in Full Sandbox.
+2. Stage 1 (months 1-3) shows only the Pricing Slider and core vitals. The Mana Distributor and Dark Rituals are collapsed with the badge "Unlocks at Month 4 after mastering Pricing".
+3. Stage 2 (months 4-6) unlocks Product R&D and Marketing with plain-English notes on Product Quality and CAC.
+4. Stage 3 (months 7-12) unlocks Team Wellness, Debt Banishment and Dark Ritual cards.
+5. An "Advisor Whisper" banner above the Command Deck gives one plain-English sentence for the current step, and the recommended control has a pulsing highlight that stops animating under prefers-reduced-motion.
+6. HUD cards use Cash Left, Monthly Profit/Loss, Months Until Broke and Happy Customers as primary text, with the RPG term as a subtitle. The right panel shows only the pillars and stats relevant to the stage.
+7. Saves without the `guided` field load with Guided Mode ON. Economics formulas are unchanged.

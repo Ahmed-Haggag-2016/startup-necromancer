@@ -1,7 +1,8 @@
 "use client";
 
-import { BookOpen } from "lucide-react";
+import { BookOpen, Compass } from "lucide-react";
 import { runwayMonths } from "@/lib/economics";
+import { effectiveStage } from "@/lib/game/guide";
 import { vitals } from "@/lib/game/preview";
 import type { GameState } from "@/lib/game/types";
 import { BTN_GHOST } from "@/components/ui/styles";
@@ -16,18 +17,29 @@ import { TreasuryPanel } from "./TreasuryPanel";
 export interface TopBarProps {
   readonly state: GameState;
   readonly onOpenCodex: () => void;
+  readonly onToggleGuided: () => void;
 }
 
-export function TopBar({ state, onOpenCodex }: TopBarProps) {
+export function TopBar({ state, onOpenCodex, onToggleGuided }: TopBarProps) {
   const v = vitals(state.venture, state.history[state.history.length - 1]);
+  const stage = effectiveStage(state);
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-stone-700 bg-gradient-to-b from-stone-900 to-zinc-950 px-4 py-3 shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
       <EcgLifeline runwayMonths={runwayMonths(v.runway)} />
-      <TreasuryPanel cash={state.venture.cash} debt={state.venture.debt} lifeDrain={v.lifeDrain} runway={v.runway} />
-      <PowerMeter ratio={v.ltvToCac} />
-      <ComboStreak streak={state.streak} />
+      <TreasuryPanel cash={state.venture.cash} debt={state.venture.debt} netCashFlow={v.netCashFlow} customers={state.venture.customers} runway={v.runway} showDebt={stage >= 3} />
+      {stage >= 2 ? <PowerMeter ratio={v.ltvToCac} /> : null}
+      {stage >= 2 ? <ComboStreak streak={state.streak} /> : null}
       <IqBar xp={state.xp} />
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={state.guided}
+          onClick={onToggleGuided}
+          title="Guided Mode unlocks controls step by step. Full Sandbox shows everything."
+          className={`${BTN_GHOST} !px-3 !py-2 text-sm ${state.guided ? "!border-emerald-500 text-emerald-200" : ""}`}
+        >
+          <Compass size={16} aria-hidden /> {state.guided ? "Guided Mode: ON" : "Full Sandbox"}
+        </button>
         <ModeBadge mode={state.mode} />
         <SoundToggle />
         <button type="button" onClick={onOpenCodex} className={`${BTN_GHOST} !px-3 !py-2 text-sm`}>

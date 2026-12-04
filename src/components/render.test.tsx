@@ -10,7 +10,7 @@ import { EventModal } from "./stage/EventModal";
 import { MonthReport } from "./stage/MonthReport";
 import { PlanningOverview } from "./stage/PlanningOverview";
 import { StartScreen } from "./start/StartScreen";
-import { createDemoState, reducer } from "@/lib/game/reducer";
+import { createDemoState, createInitialState, reducer } from "@/lib/game/reducer";
 import { simulateTurn } from "@/lib/game/simulateTurn";
 import { defaultDecision } from "@/lib/game/reducer";
 import type { GameState } from "@/lib/game/types";
@@ -36,7 +36,7 @@ describe("render smoke", () => {
 
   it("renders the planning view, HUD, deck and codex", () => {
     const s = createDemoState();
-    expect(renderToStaticMarkup(<TopBar state={s} onOpenCodex={noop} />)).toContain("Business IQ");
+    expect(renderToStaticMarkup(<TopBar state={s} onOpenCodex={noop} onToggleGuided={noop} />)).toContain("Business IQ");
     expect(renderToStaticMarkup(<PlanningOverview state={s} />)).toContain("Month 3");
     const deck = renderToStaticMarkup(<CommandDeck state={s} busy={false} onResolve={noop} />);
     expect(deck).toContain("Resolve the Month");
@@ -66,5 +66,29 @@ describe("render smoke", () => {
     const s = afterResolve();
     expect(renderToStaticMarkup(<PostMortem state={s} outcome={{ kind: "survived", tier: "gold" }} onReplay={noop} />)).toContain("Founder trading card");
     expect(renderToStaticMarkup(<PostMortem state={s} outcome={{ kind: "finalDeath", month: 3 }} onReplay={noop} />)).toContain("Final Death");
+  });
+
+  it("renders guided stages and the plain-English HUD", () => {
+    const base = { ...createInitialState("ghostSaas", 1), phase: { kind: "planning" } as const };
+    const d1 = renderToStaticMarkup(<CommandDeck state={base} busy={false} onResolve={noop} />);
+    expect(d1).toContain("Unlocks at Month 4 after mastering Pricing");
+    expect(d1).toContain("Advisor Whisper");
+    expect(d1).toContain("guide-pulse");
+    expect(d1).toContain("End Month");
+    expect(d1).not.toContain("Marketing");
+    const d2 = renderToStaticMarkup(<CommandDeck state={{ ...base, month: 5 }} busy={false} onResolve={noop} />);
+    expect(d2).toContain("Product R&amp;D");
+    expect(d2).toContain("Marketing");
+    expect(d2).not.toContain("Team Wellness");
+    const d3 = renderToStaticMarkup(<CommandDeck state={{ ...base, month: 8 }} busy={false} onResolve={noop} />);
+    expect(d3).toContain("Team Wellness");
+    expect(d3).toContain("Debt Banishment");
+    expect(d3).toContain("Dark Rituals");
+    const demo = renderToStaticMarkup(<CommandDeck state={createDemoState()} busy={false} onResolve={noop} />);
+    expect(demo).toContain("Resolve the Month");
+    expect(demo).toContain("Team Wellness");
+    const bar = renderToStaticMarkup(<TopBar state={base} onOpenCodex={noop} onToggleGuided={noop} />);
+    for (const t of ["Guided Mode: ON", "Cash Left", "Monthly Profit/Loss", "Months Until Broke", "Happy Customers"]) expect(bar).toContain(t);
+    expect(renderToStaticMarkup(<TopBar state={createDemoState()} onOpenCodex={noop} onToggleGuided={noop} />)).toContain("Full Sandbox");
   });
 });

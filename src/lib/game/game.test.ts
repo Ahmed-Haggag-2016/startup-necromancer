@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getBoss } from "@/data/bosses";
 import { getDilemma } from "@/data/dilemmas";
+import { advisorGuide, effectiveStage, isChannelUnlocked, ritualsUnlocked, stageForMonth } from "./guide";
 import { comboMultiplier, nextStreak } from "./combo";
 import { selectArchetype } from "./archetype";
 import { resolveBoss } from "./bosses";
@@ -285,5 +286,53 @@ describe("allocation rebalance", () => {
         expect(CHANNELS.every((c) => Number.isInteger(alloc[c]) && alloc[c] >= 0)).toBe(true);
       }
     }
+  });
+});
+
+describe("guided campaign mode", () => {
+  it("maps months to stages", () => {
+    expect([1, 3, 4, 6, 7, 12].map(stageForMonth)).toEqual([1, 1, 2, 2, 3, 3]);
+  });
+
+  it("uses stage 3 in sandbox and the calendar when guided", () => {
+    const s = createInitialState("ghostSaas", 1);
+    expect(effectiveStage({ guided: true, month: 2 })).toBe(1);
+    expect(effectiveStage({ guided: false, month: 2 })).toBe(3);
+    expect(s.guided).toBe(true);
+  });
+
+  it("unlocks channels and rituals by stage", () => {
+    expect(isChannelUnlocked(1, "rd")).toBe(false);
+    expect(isChannelUnlocked(2, "marketing")).toBe(true);
+    expect(isChannelUnlocked(2, "wellness")).toBe(false);
+    expect(isChannelUnlocked(3, "debt")).toBe(true);
+    expect(ritualsUnlocked(2)).toBe(false);
+    expect(ritualsUnlocked(3)).toBe(true);
+  });
+
+  it("gives the exact stage 1 advisor text and moves to resolve after pricing", () => {
+    const base = { guided: true, stage: 1 as const, planning: true, priceTouched: false, allocationTouched: false, ritualChosen: false };
+    const first = advisorGuide(base);
+    expect(first.text).toBe("Step 1: Drag the Price slider to see how higher prices earn more per user but attract fewer buyers -> Step 2: Click 'End Month' to see the market react!");
+    expect(first.target).toBe("price");
+    expect(advisorGuide({ ...base, priceTouched: true }).target).toBe("resolve");
+    expect(advisorGuide({ ...base, planning: false }).target).toBeNull();
+    expect(advisorGuide({ ...base, guided: false }).target).toBeNull();
+  });
+
+  it("starts guided, demo is sandbox, and SET_GUIDED toggles", () => {
+    expect(reducer(createInitialState("ghostSaas", 1), { kind: "START_GAME", classId: "ghostSaas", seed: 5 }).guided).toBe(true);
+    const demo = createDemoState();
+    expect(demo.guided).toBe(false);
+    expect(reducer(demo, { kind: "SET_GUIDED", guided: true }).guided).toBe(true);
+  });
+
+  it("loads old saves without guided and rejects a non-boolean value", () => {
+    const s = createDemoState();
+    const { guided: _g, ...legacy } = s;
+    void _g;
+    expect(parseSave(JSON.parse(JSON.stringify(legacy)) as unknown)?.guided).toBe(true);
+    expect(parseSave(JSON.parse(JSON.stringify({ ...s, guided: "yes" })) as unknown)).toBeNull();
+    expect(parseSave(JSON.parse(JSON.stringify(s)) as unknown)?.guided).toBe(false);
   });
 });

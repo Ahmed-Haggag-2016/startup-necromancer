@@ -2,18 +2,25 @@
 
 import { Wand2 } from "lucide-react";
 import { money } from "@/lib/game/format";
+import { LockedPanel } from "./LockedPanel";
 import { PILLAR_LABELS } from "@/lib/game/xp";
+import { ritualsUnlocked, STAGE1_LOCK_BADGE, STAGE2_LOCK_BADGE, type GuideStage } from "@/lib/game/guide";
 import type { Ritual, RitualId } from "@/lib/game/types";
 
 export interface RitualCardsProps {
   readonly rituals: readonly Ritual[];
   readonly selected: RitualId | null;
   readonly onSelect: (id: RitualId | null) => void;
+  readonly stage?: GuideStage;
+  readonly highlight?: boolean;
 }
 
-export function RitualCards({ rituals, selected, onSelect }: RitualCardsProps) {
+export function RitualCards({ rituals, selected, onSelect, stage = 3, highlight = false }: RitualCardsProps) {
+  if (!ritualsUnlocked(stage)) {
+    return <LockedPanel title="Dark Rituals" badge={stage === 1 ? STAGE1_LOCK_BADGE : STAGE2_LOCK_BADGE} />;
+  }
   return (
-    <fieldset className="space-y-2">
+    <fieldset className={`space-y-2 rounded p-2 ${highlight ? "guide-pulse" : ""}`}>
       <legend className="font-display text-lg text-amber-200">Dark Rituals (cast one)</legend>
       <div role="radiogroup" aria-label="Dark Ritual" className="space-y-2">
         {rituals.map((r) => {
