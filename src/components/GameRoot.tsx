@@ -1,0 +1,196 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { TopBar } from "@/components/hud/TopBar";
+import { CommandDeck } from "@/components/deck/CommandDeck";
+import { BossBattle } from "@/components/boss/BossBattle";
+import { CodexDrawer } from "@/components/codex/CodexDrawer";
+import { PostMortem } from "@/components/end/PostMortem";
+import { EventModal } from "@/components/stage/EventModal";
+import { MonthReport } from "@/components/stage/MonthReport";
+import { PlanningOverview } from "@/components/stage/PlanningOverview";
+import { StartScreen } from "@/components/start/StartScreen";
+import { ShakeLayer } from "@/components/ui/ShakeLayer";
+import { getBoss, bossForMonth } from "@/data/bosses";
+import { unlockAudio } from "@/lib/audio";
+import { initialState, reducer } from "@/lib/game/reducer";
+import { resolveTurn } from "@/lib/game/resolveTurn";
+import {
+  clearSave,
+  loadCodex,
+  loadSave,
+  mergeCodex,
+  writeCodex,
+  writeSave,
+} from "@/lib/game/persistence";
+import {
+  assertNever,
+  type ClassId,
+  type CodexState,
+  type GamePhase,
+  type GameState,
+  type TurnDecision,
+} from "@/lib/game/types";
+
+function announce(phase: GamePhase, state: GameState): string {
+  switch (phase.kind) {
+    case "start":
+      return "Choose a company class.";
+    case "planning":
+      return `Month ${state.month} of 12. Plan your turn.`;
+    case "report": {
+      const m = phase.turn.metrics;
+      return `Month ${phase.turn.month} report. Net cash flow ${Math.round(m.netCashFlow)} dollars. ${phase.turn.profitable ? "Profitable." : "Loss."}`;
+    }
+    case "event":
+      return "The Market Lich speaks.";
+    case "boss":
+      return `Boardroom Boss Battle against ${getBoss(phase.bossId).name}.${phase.step.kind === "result" ? (phase.step.outcome.victory ? " Victory." : " Defeat.") : ""}`;
+    case "postMortem":
+      return phase.outcome.kind === "survived" ? "You survived. Post-mortem autopsy." : "Final Death. Post-mortem autopsy.";
+    default:
+      return assertNever(phase);
+  }
+}
+
+export function GameRoot() {
+  const [state, dispatch] = useReducer(reducer, undefined, initialState);
+  const [saved, setSaved] = useState<GameState | null>(null);
+  const [codex, setCodex] = useState<CodexState>({ cards: [], relics: [] });
+  const [codexOpen, setCodexOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(0);
+
+  const triggerShake = useCallback(() => setShake((n) => n + 1), []);
+
+  // Load save and codex once on mount.
+  useEffect(() => {
+    setSaved(loadSave());
+    setCodex(loadCodex());
+  }, []);
+
+  // Unlock Web Audio on the first user gesture.
+  useEffect(() => {
+    const unlock = (): void => {
+      unlockAudio();
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
+  // Persist the run and the cross-run codex.
+  useEffect(() => {
+    if (state.phase.kind === "start") return;
+    writeSave(state);
+    setCodex((prev) => {
+      const next = mergeCodex(prev, state);
+      if (next.cards.length === prev.cards.length && next.relics.length === prev.relics.length) return prev;
+      writeCodex(next);
+      return next;
+    });
+  }, [state]);
+
+  const onResolve = useCallback(
+    async (decision: TurnDecision): Promise<void> => {
+      setBusy(true);
+      const response = await resolveTurn({
+        seed: state.seed,
+        month: state.month,
+        venture: state.venture,
+        decision,
+        relics: state.relics,
+        collectedCards: state.cards,
+        streak: state.streak,
+      });
+      dispatch({ kind: "TURN_RESOLVED", response });
+      setBusy(false);
+    },
+    [state.seed, state.month, state.venture, state.relics, state.cards, state.streak],
+  );
+
+  const codexView = useMemo(() => mergeCodex(codex, state), [codex, state]);
+  const announcement = announce(state.phase, state);
+  const phase = state.phase;
+
+  if (phase.kind === "start") {
+    return (
+      <>
+        <StartScreen
+          mode={state.mode}
+          hasSave={saved !== null}
+          onBegin={(classId: ClassId) => dispatch({ kind: "START_GAME", classId, seed: Math.floor(Math.random() * 2 ** 31) })}
+          onDemo={() => dispatch({ kind: "START_DEMO" })}
+          onContinue={() => saved && dispatch({ kind: "CONTINUE", state: saved })}
+        />
+        <div aria-live="polite" className="sr-only">{announcement}</div>
+      </>
+    );
+  }
+
+  const lastTurn = state.history[state.history.length - 1];
+
+  let stage: React.ReactNode;
+  switch (phase.kind) {
+    case "planning":
+      stage = <PlanningOverview state={state} />;
+      break;
+    case "report":
+      stage = <MonthReport key={phase.turn.month} turn={phase.turn} onShake={triggerShake} onContinue={() => dispatch({ kind: "DISMISS_REPORT" })} />;
+      break;
+    case "event":
+      stage = lastTurn ? (
+        <EventModal key={lastTurn.month} turn={lastTurn} bossNext={bossForMonth(state.month) !== undefined} onShake={triggerShake} onContinue={() => dispatch({ kind: "DISMISS_EVENT" })} />
+      ) : null;
+      break;
+    case "boss":
+      stage = lastTurn ? (
+        <BossBattle
+          key={phase.bossId}
+          bossId={phase.bossId}
+          step={phase.step}
+          turn={lastTurn}
+          month={state.month}
+          onShake={triggerShake}
+          onBegin={() => dispatch({ kind: "BOSS_BEGIN_DILEMMA" })}
+          onAnswer={(optionIndex) => dispatch({ kind: "BOSS_ANSWER", optionIndex })}
+          onContinue={() => dispatch({ kind: "BOSS_CONTINUE" })}
+        />
+      ) : null;
+      break;
+    case "postMortem":
+      stage = (
+        <PostMortem
+          state={state}
+          outcome={phase.outcome}
+          onReplay={() => {
+            clearSave();
+            setSaved(null);
+            dispatch({ kind: "REPLAY" });
+          }}
+        />
+      );
+      break;
+    default:
+      stage = assertNever(phase);
+  }
+
+  const showDeck = phase.kind !== "postMortem";
+
+  return (
+    <ShakeLayer trigger={shake} className="min-h-screen">
+      <TopBar state={state} onOpenCodex={() => setCodexOpen(true)} />
+      <main className={`mx-auto grid max-w-7xl gap-4 p-4 ${showDeck ? "lg:grid-cols-[22rem_1fr]" : ""}`}>
+        {showDeck ? <CommandDeck key={state.month} state={state} busy={busy} onResolve={onResolve} /> : null}
+        <div className="min-w-0">{stage}</div>
+      </main>
+      <CodexDrawer open={codexOpen} onClose={() => setCodexOpen(false)} codex={codexView} xp={state.xp} />
+      <div aria-live="polite" className="sr-only">{announcement}</div>
+    </ShakeLayer>
+  );
+}

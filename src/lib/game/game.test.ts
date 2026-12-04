@@ -272,3 +272,18 @@ describe("persistence", () => {
     expect(parseSave({ ...s, phase: { kind: "boss", bossId: "nope", step: { kind: "intro" } } })).toBeNull();
   });
 });
+
+describe("allocation rebalance", () => {
+  it("always sums to exactly 100 with integer channels", async () => {
+    const { rebalance, CHANNELS } = await import("./allocation");
+    let alloc = { rd: 25, marketing: 40, wellness: 20, debt: 15 };
+    for (const ch of CHANNELS) {
+      for (const v of [0, 1, 33, 50, 77, 100]) {
+        alloc = rebalance(alloc, ch, v);
+        expect(CHANNELS.reduce((s, c) => s + alloc[c], 0)).toBe(100);
+        expect(alloc[ch]).toBe(v);
+        expect(CHANNELS.every((c) => Number.isInteger(alloc[c]) && alloc[c] >= 0)).toBe(true);
+      }
+    }
+  });
+});

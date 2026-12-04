@@ -1,0 +1,57 @@
+"use client";
+
+import { Play, Skull, Swords } from "lucide-react";
+import { useState } from "react";
+import { CLASSES } from "@/data/classes";
+import { BTN_GHOST, BTN_GOLD, BTN_GREEN } from "@/components/ui/styles";
+import { ModeBadge } from "@/components/hud/ModeBadge";
+import { SoundToggle } from "@/components/hud/SoundToggle";
+import { playSfx } from "@/lib/audio";
+import type { ClassId, ContentMode } from "@/lib/game/types";
+import { ClassCard } from "./ClassCard";
+
+export interface StartScreenProps {
+  readonly mode: ContentMode;
+  readonly hasSave: boolean;
+  readonly onBegin: (classId: ClassId) => void;
+  readonly onDemo: () => void;
+  readonly onContinue: () => void;
+}
+
+export function StartScreen({ mode, hasSave, onBegin, onDemo, onContinue }: StartScreenProps) {
+  const [selected, setSelected] = useState<ClassId>("ghostSaas");
+  return (
+    <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-4 py-8">
+      <div className="flex items-center justify-between">
+        <ModeBadge mode={mode} />
+        <SoundToggle />
+      </div>
+      <header className="text-center">
+        <Skull className="anim-pulse mx-auto text-emerald-400" size={56} aria-hidden />
+        <h1 className="font-display text-6xl text-emerald-300 drop-shadow-[0_0_18px_rgba(16,185,129,0.6)] sm:text-7xl">Startup Necromancer</h1>
+        <p className="mt-2 text-lg text-amber-100">Resurrect a dying startup in 12 months. Master the real economics of survival.</p>
+      </header>
+
+      <div role="radiogroup" aria-label="Choose your company class" className="grid gap-4 md:grid-cols-3">
+        {CLASSES.map((c) => (
+          <ClassCard key={c.id} cls={c} selected={selected === c.id} onSelect={() => { playSfx("uiClick"); setSelected(c.id); }} />
+        ))}
+      </div>
+
+      <div className="flex flex-col items-center gap-3">
+        <button type="button" onClick={() => { playSfx("summon"); onBegin(selected); }} className={`${BTN_GREEN} w-full max-w-md text-xl`}>
+          <Swords size={20} aria-hidden /> Begin the Ritual
+        </button>
+        {hasSave ? (
+          <button type="button" onClick={onContinue} className={`${BTN_GHOST} w-full max-w-md`}>
+            <Play size={16} aria-hidden /> Continue the Ritual
+          </button>
+        ) : null}
+        <button type="button" onClick={() => { playSfx("bossAlarm"); onDemo(); }} className={`${BTN_GOLD} w-full max-w-md text-lg`}>
+          <Skull size={18} aria-hidden /> Quick Judge Demo (Boss Fight Ready)
+        </button>
+        <p className="text-xs text-stone-400">No account, no API key. Works fully offline.</p>
+      </div>
+    </div>
+  );
+}

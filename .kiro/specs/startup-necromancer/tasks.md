@@ -47,38 +47,38 @@ Sequential checklist. Each task leaves the repo building. Gate after every task 
   - [x] 6.4 Client `resolveTurn()` helper: fetch with 3 s timeout, validate response, fall back to local `simulateTurn`. _Req 4.11_
   - [x] 6.5 Tests for validators (valid, malformed, out-of-range) and fallback path. _Req 4.8, 4.11_
 
-- [ ] 7. Start screen and game shell
-  - [ ] 7.1 `GameRoot.tsx`: reducer, load save on mount, persist after each turn, audio unlock effect, aria-live announcer, `ShakeLayer`. _Req 9.1, 9.4, 10.5_
-  - [ ] 7.2 `StartScreen.tsx` and `ClassCard.tsx`: three classes, "Begin the Ritual", "Continue the Ritual", "Quick Judge Demo (Boss Fight Ready)", `ModeBadge`. _Req 1.1 to 1.8, 4.12_
-  - [ ] 7.3 Update `src/app/page.tsx` to render `GameRoot`. _Req 10.3_
+- [x] 7. Start screen and game shell
+  - [x] 7.1 `GameRoot.tsx`: reducer, load save on mount, persist after each turn, audio unlock effect, aria-live announcer, `ShakeLayer`. _Req 9.1, 9.4, 10.5_
+  - [x] 7.2 `StartScreen.tsx` and `ClassCard.tsx`: three classes, "Begin the Ritual", "Continue the Ritual", "Quick Judge Demo (Boss Fight Ready)", `ModeBadge`. _Req 1.1 to 1.8, 4.12_
+  - [x] 7.3 Update `src/app/page.tsx` to render `GameRoot`. _Req 10.3_
 
-- [ ] 8. War Room HUD
-  - [ ] 8.1 `EcgLifeline.tsx` (SVG, three colors, faster beat under 3 months runway, heartbeat sfx). _Req 2.2, 2.3_
-  - [ ] 8.2 `TreasuryPanel.tsx` (cash, debt, Life Drain, Days Until Final Death with "Undying"). _Req 2.4, 2.5_
-  - [ ] 8.3 `PowerMeter.tsx` (LTV:CAC gauge with 3 zones) and `ComboStreak.tsx`. _Req 2.6, 2.7_
-  - [ ] 8.4 `IqBar.tsx`: rank, XP bar, 6 pillar mini gauges, rank-up banner and fanfare. _Req 2.9, 2.10_
-  - [ ] 8.5 `TopBar.tsx` composing the HUD, responsive wrap, count-up animations respecting reduced motion. _Req 2.1, 2.11, 10.6_
+- [x] 8. War Room HUD
+  - [x] 8.1 `EcgLifeline.tsx` (SVG, three colors, faster beat under 3 months runway, heartbeat sfx). _Req 2.2, 2.3_
+  - [x] 8.2 `TreasuryPanel.tsx` (cash, debt, Life Drain, Days Until Final Death with "Undying"). _Req 2.4, 2.5_
+  - [x] 8.3 `PowerMeter.tsx` (LTV:CAC gauge with 3 zones) and `ComboStreak.tsx`. _Req 2.6, 2.7_
+  - [x] 8.4 `IqBar.tsx`: rank, XP bar, 6 pillar mini gauges, rank-up banner and fanfare. _Req 2.9, 2.10_
+  - [x] 8.5 `TopBar.tsx` composing the HUD, responsive wrap, count-up animations respecting reduced motion. _Req 2.1, 2.11, 10.6_
 
-- [ ] 9. Tactical Command Deck
-  - [ ] 9.1 `PricingSlider.tsx` with live elasticity preview via economics functions. _Req 3.2, 3.3_
-  - [ ] 9.2 `ManaDistributor.tsx`: four channels summing to 100%, dollar amounts, cash cap warning, debt overflow note. _Req 3.4 to 3.7_
-  - [ ] 9.3 `RitualCards.tsx`: 3 seeded cards, single selection, keyboard operable. _Req 3.8, 3.9_
-  - [ ] 9.4 `CommandDeck.tsx` with month indicator and "Resolve the Month" (disabled outside planning phase). _Req 3.1, 3.10, 3.11_
+- [x] 9. Tactical Command Deck
+  - [x] 9.1 `PricingSlider.tsx` with live elasticity preview via economics functions. _Req 3.2, 3.3_
+  - [x] 9.2 `ManaDistributor.tsx`: four channels summing to 100%, dollar amounts, cash cap warning, debt overflow note. _Req 3.4 to 3.7_
+  - [x] 9.3 `RitualCards.tsx`: 3 seeded cards, single selection, keyboard operable. _Req 3.8, 3.9_
+  - [x] 9.4 `CommandDeck.tsx` with month indicator and "Resolve the Month" (disabled outside planning phase). _Req 3.1, 3.10, 3.11_
 
-- [ ] 10. Stage: reports, events, Grimoire, Codex
-  - [ ] 10.1 `MonthReport.tsx` with deltas, coin combo sound on profit, shake on big loss. _Req 3.10, 8.7, 8.8_
-  - [ ] 10.2 `EventModal.tsx` and `GrimoireCardView.tsx` with reveal animation and coin sound; relic unlock toast. _Req 4.4 to 4.6_
-  - [ ] 10.3 `CodexDrawer.tsx`: all cards and relics, locked silhouettes, persisted codex. _Req 4.7, 9.5_
+- [x] 10. Stage: reports, events, Grimoire, Codex
+  - [x] 10.1 `MonthReport.tsx` with deltas, coin combo sound on profit, shake on big loss. _Req 3.10, 8.7, 8.8_
+  - [x] 10.2 `EventModal.tsx` and `GrimoireCardView.tsx` with reveal animation and coin sound; relic unlock toast. _Req 4.4 to 4.6_
+  - [x] 10.3 `CodexDrawer.tsx`: all cards and relics, locked silhouettes, persisted codex. _Req 4.7, 9.5_
 
-- [ ] 11. Boardroom Boss Battles
-  - [ ] 11.1 `BossBattle.tsx`, `BossHpBar.tsx`: intro with taunt, alarm sound, screen shake, segmented HP. _Req 5.2, 5.3, 5.10_
-  - [ ] 11.2 `DilemmaTimer.tsx`: 15 s countdown, answer buttons, timeout as wrong, hit/critical sfx. _Req 5.4 to 5.6_
-  - [ ] 11.3 `BossResult.tsx`: victory (Legendary Relic, 500 XP, fanfare) and defeat (penalty, defeat sound) with lesson text. _Req 5.7 to 5.9_
+- [x] 11. Boardroom Boss Battles
+  - [x] 11.1 `BossBattle.tsx`, `BossHpBar.tsx`: intro with taunt, alarm sound, screen shake, segmented HP. _Req 5.2, 5.3, 5.10_
+  - [x] 11.2 `DilemmaTimer.tsx`: 15 s countdown, answer buttons, timeout as wrong, hit/critical sfx. _Req 5.4 to 5.6_
+  - [x] 11.3 `BossResult.tsx`: victory (Legendary Relic, 500 XP, fanfare) and defeat (penalty, defeat sound) with lesson text. _Req 5.7 to 5.9_
 
-- [ ] 12. Post-Mortem and Founder Card
-  - [ ] 12.1 `RunChart.tsx`: SVG chart of Soul Income, cash, Life Drain by month. _Req 6.2_
-  - [ ] 12.2 `PostMortem.tsx`: outcome banner, top turning points with lessons, 6-pillar IQ breakdown, weakest-pillar tip. _Req 6.3, 6.4, 6.7_
-  - [ ] 12.3 `FounderCard.tsx`: archetype trading card with rarity styling; replay button that clears the save. _Req 6.5, 6.6_
+- [x] 12. Post-Mortem and Founder Card
+  - [x] 12.1 `RunChart.tsx`: SVG chart of Soul Income, cash, Life Drain by month. _Req 6.2_
+  - [x] 12.2 `PostMortem.tsx`: outcome banner, top turning points with lessons, 6-pillar IQ breakdown, weakest-pillar tip. _Req 6.3, 6.4, 6.7_
+  - [x] 12.3 `FounderCard.tsx`: archetype trading card with rarity styling; replay button that clears the save. _Req 6.5, 6.6_
 
 - [ ] 13. Polish, accessibility, and docs
   - [ ] 13.1 Verify focus rings, keyboard flow through every phase, contrast on all text, aria-live announcements, reduced-motion behavior. _Req 10.4, 10.5, 8.9_
