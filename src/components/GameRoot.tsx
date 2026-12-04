@@ -11,6 +11,7 @@ import { KnowledgeCheck } from "@/components/stage/KnowledgeCheck";
 import { MonthReport } from "@/components/stage/MonthReport";
 import { PlanningOverview } from "@/components/stage/PlanningOverview";
 import { StartScreen } from "@/components/start/StartScreen";
+import { AmbientCanvas } from "@/components/ui/AmbientCanvas";
 import { ShakeLayer } from "@/components/ui/ShakeLayer";
 import { getBoss, bossForMonth } from "@/data/bosses";
 import { unlockAudio } from "@/lib/audio";
@@ -125,6 +126,7 @@ export function GameRoot() {
   if (phase.kind === "start") {
     return (
       <>
+        <AmbientCanvas />
         <StartScreen
           mode={state.mode}
           hasSave={saved !== null}
@@ -206,6 +208,7 @@ export function GameRoot() {
 
   return (
     <ShakeLayer trigger={shake} className="min-h-screen">
+      <AmbientCanvas />
       <TopBar state={state} onOpenCodex={() => setCodexOpen(true)} onToggleGuided={() => dispatch({ kind: "SET_GUIDED", guided: !state.guided })} onSkipToBoss={() => dispatch({ kind: "SKIP_TO_BOSS" })} />
       <main className={`mx-auto grid max-w-7xl gap-4 p-4 ${showDeck ? "lg:grid-cols-[22rem_1fr]" : ""}`}>
         {showDeck ? <CommandDeck key={state.month} state={state} busy={busy} onResolve={onResolve} /> : null}

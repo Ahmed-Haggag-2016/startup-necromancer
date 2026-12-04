@@ -44,8 +44,8 @@ export function EcgLifeline({ runwayMonths }: EcgLifelineProps) {
     <div className="min-w-[10rem]" role="img" aria-label={`Lifeline is ${label}`}>
       <div className="text-[10px] uppercase tracking-widest text-stone-400">Lifeline</div>
       <div
-        className="relative h-12 w-52 overflow-hidden rounded border border-stone-700 bg-black"
-        style={{ boxShadow: `inset 0 0 14px ${color}33, 0 0 12px ${color}44`, transition: "box-shadow 0.8s ease" }}
+        className={`relative h-12 w-52 overflow-hidden rounded border border-stone-700 bg-black ${critical ? "anim-heart-pulse" : ""}`}
+        style={{ ...(critical ? {} : { boxShadow: `inset 0 0 14px ${color}33, 0 0 12px ${color}44` }), transition: "box-shadow 0.8s ease" }}
       >
         <svg width="600" height="48" viewBox="0 0 600 48" className="ecg-scroll absolute left-0 top-0" style={{ animationDuration: `${beatSeconds}s` }}>
           <path

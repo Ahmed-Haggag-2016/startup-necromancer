@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Crown, Skull } from "lucide-react";
 import { getDilemma } from "@/data/dilemmas";
 import { getRelic } from "@/data/relics";
+import { BurstCanvas } from "@/components/ui/BurstCanvas";
 import { BTN_GOLD, BTN_RED } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
 import { BOSS_DEFEAT_CASH_PENALTY, BOSS_DEFEAT_MORALE_PENALTY } from "@/lib/game/bosses";
@@ -15,8 +16,6 @@ export interface BossResultProps {
   readonly isFinal: boolean;
   readonly onContinue: () => void;
 }
-
-const CONFETTI = ["#10B981", "#F59E0B", "#EF4444", "#e7e5e4", "#84cc16"];
 
 export function BossResult({ boss, outcome, isFinal, onContinue }: BossResultProps) {
   const relic = outcome.relic ? getRelic(outcome.relic) : undefined;
@@ -37,16 +36,12 @@ export function BossResult({ boss, outcome, isFinal, onContinue }: BossResultPro
   return (
     <div className="relative space-y-4" role="alert">
       {outcome.victory ? (
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-0" aria-hidden>
-          {Array.from({ length: 28 }, (_, i) => (
-            <span
-              key={i}
-              className="anim-confetti absolute block h-3 w-2"
-              style={{ left: `${(i * 37) % 100}%`, backgroundColor: CONFETTI[i % CONFETTI.length], animationDelay: `${(i % 7) * 120}ms` }}
-            />
-          ))}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-80" aria-hidden>
+          <BurstCanvas />
         </div>
-      ) : null}
+      ) : (
+        <div aria-hidden className="anim-defeat-pulse defeat-vignette pointer-events-none fixed inset-0 z-40" />
+      )}
       <h2 className={`font-display text-5xl ${outcome.victory ? "text-amber-300 drop-shadow-[0_0_14px_rgba(245,158,11,0.8)]" : "text-red-400"}`}>
         {outcome.victory ? "VICTORY" : "DEFEAT"}
       </h2>

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { ArrowDown, BookOpen, HelpCircle } from "lucide-react";
 import { Tablet } from "@/components/ui/Tablet";
+import { ResurrectionFx } from "@/components/ui/ResurrectionFx";
 import { FloatingDeltas, type Delta } from "@/components/ui/FloatingDeltas";
 import { BTN_GREEN } from "@/components/ui/styles";
 import { playSfx } from "@/lib/audio";
@@ -32,8 +33,15 @@ export function MonthReport({ turn, why, onShake, onContinue }: MonthReportProps
   const cashBefore = turn.venture.cash - m.netCashFlow + m.debtPaid - m.eventCashDelta;
   const bigLoss = m.netCashFlow < 0 && -m.netCashFlow > Math.max(0.2 * cashBefore, 1);
 
+  // Profit change relative to cash on hand drives the ritual strength.
+  const fxIntensity = turn.profitable ? Math.min(1, m.netCashFlow / Math.max(cashBefore, 1)) : 0;
+  const criticalGood = turn.profitable && (fxIntensity >= 0.15 || turn.streak >= 3);
+
   useEffect(() => {
-    if (turn.profitable) playSfx("coinCombo", { intensity: turn.streak });
+    if (turn.profitable) {
+      playSfx("resurrect", { intensity: fxIntensity });
+      playSfx("coinCombo", { intensity: turn.streak });
+    }
     if (bigLoss) {
       onShake();
       playSfx("hit");
@@ -50,6 +58,7 @@ export function MonthReport({ turn, why, onShake, onContinue }: MonthReportProps
 
   return (
     <Tablet className="relative space-y-3" aria-label="Month report">
+      {turn.profitable ? <ResurrectionFx intensity={fxIntensity} critical={criticalGood} /> : null}
       <FloatingDeltas deltas={deltas} />
       <h2 className="font-display text-3xl text-amber-200">Month {turn.month} Report</h2>
       <p className={`text-sm font-semibold ${turn.profitable ? "text-emerald-300" : "text-red-300"}`}>

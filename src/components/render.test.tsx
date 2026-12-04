@@ -4,6 +4,10 @@ import { BossBattle } from "./boss/BossBattle";
 import { CodexDrawer } from "./codex/CodexDrawer";
 import { CommandDeck } from "./deck/CommandDeck";
 import { PostMortem } from "./end/PostMortem";
+import { AmbientCanvas } from "./ui/AmbientCanvas";
+import { BurstCanvas } from "./ui/BurstCanvas";
+import { ResurrectionFx } from "./ui/ResurrectionFx";
+import { SFX_RECIPES } from "@/lib/audio/sfx";
 import { GameRoot } from "./GameRoot";
 import { TopBar } from "./hud/TopBar";
 import { EventModal } from "./stage/EventModal";
@@ -113,5 +117,21 @@ describe("render smoke", () => {
     expect(renderToStaticMarkup(<TopBar state={demo} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />)).toContain("Skip to Boss");
     const m1 = { ...createInitialState("ghostSaas", 1), phase: { kind: "planning" } as const };
     expect(renderToStaticMarkup(<TopBar state={m1} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />)).not.toContain("Skip to Boss");
+  });
+
+  it("renders wow effects as aria-hidden, non-interactive layers", () => {
+    for (const html of [
+      renderToStaticMarkup(<AmbientCanvas />),
+      renderToStaticMarkup(<BurstCanvas />),
+      renderToStaticMarkup(<ResurrectionFx intensity={0.5} critical />),
+    ]) {
+      expect(html).toContain('aria-hidden="true"');
+      expect(html).toContain("pointer-events-none");
+    }
+  });
+
+  it("defines a synth recipe for every sound effect including resurrect", () => {
+    expect(typeof SFX_RECIPES.resurrect).toBe("function");
+    for (const fn of Object.values(SFX_RECIPES)) expect(typeof fn).toBe("function");
   });
 });
