@@ -28,13 +28,11 @@ export function StartScreen({ mode, hasSave, onBegin, onDemo, onContinue }: Star
       </div>
       <header className="text-center">
         <svg viewBox="0 0 120 120" width="112" height="112" className="mx-auto mb-2 drop-shadow-[0_0_14px_rgba(16,185,129,0.8)]" aria-hidden>
-          <g className="anim-sigil" style={{ transformOrigin: "60px 60px" }} fill="none" stroke="#10b981" strokeWidth="1.5">
-            <circle cx="60" cy="60" r="56" strokeDasharray="4 6" />
-            <circle cx="60" cy="60" r="46" />
-            <polygon points="60,16 98,82 22,82" stroke="#f59e0b" />
-            <polygon points="60,104 22,38 98,38" stroke="#34d399" />
-          </g>
-          <circle cx="60" cy="60" r="12" fill="#10b981" className="anim-pulse" />
+          <path d="M30 104 V52 a30 30 0 0 1 60 0 V104 Z" fill="rgba(16,185,129,0.08)" stroke="#10b981" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M20 104 H100" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
+          <polyline points="38,92 52,80 62,86 80,56" fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="71,54 81,54 81,64" fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="60" cy="36" r="5" fill="#34d399" className="anim-pulse" />
         </svg>
         <h1 className="anim-title-reveal font-display text-6xl text-emerald-300 drop-shadow-[0_0_18px_rgba(16,185,129,0.6)] sm:text-7xl">Startup Necromancer</h1>
         <p className="mt-2 text-lg text-amber-100">Resurrect a dying startup in 12 months. Master the real economics of survival.</p>
