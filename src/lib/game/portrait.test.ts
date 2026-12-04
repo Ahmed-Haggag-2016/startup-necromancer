@@ -13,7 +13,7 @@ import {
 import type { BossOutcome, EventEffect, TurnMetrics } from "./types";
 
 const calm: FounderVitals = {
-  cashFlow: -10,
+  cashFlow: 0,
   ltvToCac: 1.5,
   runway: { kind: "finite", months: 8 },
   sanity: 60,
@@ -32,7 +32,16 @@ describe("founderExpression", () => {
     expect(founderExpression({ ...calm, ltvToCac: 2.99 })).toBe("calm");
     expect(founderExpression({ ...calm, comboStreak: 2 })).toBe("triumphant");
     expect(founderExpression({ ...calm, comboStreak: 1 })).toBe("calm");
-    expect(founderExpression({ ...calm, cashFlow: 0 })).toBe("calm");
+    expect(founderExpression({ ...calm, ltvToCac: 1.5, comboStreak: 0 })).toBe("calm");
+  });
+  it("is never triumphant in a month with negative cash flow", () => {
+    expect(founderExpression({ ...calm, cashFlow: -11528, ltvToCac: 7 })).toBe("calm");
+    expect(founderExpression({ ...calm, cashFlow: -1, comboStreak: 5 })).toBe("calm");
+    expect(founderExpression({ ...calm, cashFlow: -1, ltvToCac: NO_CAC_RATIO })).toBe("calm");
+    expect(founderExpression({ ...calm, cashFlow: 0, ltvToCac: 3 })).toBe("triumphant");
+    expect(founderExpression({ ...calm, cashFlow: -1, ltvToCac: 7, interacting: true })).toBe("scheming");
+    expect(founderExpression({ ...calm, cashFlow: -1, ltvToCac: 7, sanity: 10 })).toBe("panicked");
+    expect(founderExpression({ ...calm, cashFlow: -1, ltvToCac: 7, bankrupt: true })).toBe("defeated");
   });
   it("treats the NO_CAC_RATIO sentinel as a strong ratio", () => {
     expect(founderExpression({ ...calm, ltvToCac: NO_CAC_RATIO })).toBe("triumphant");
