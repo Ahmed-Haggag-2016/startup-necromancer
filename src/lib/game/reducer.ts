@@ -1,4 +1,4 @@
-import { bossForMonth, getBoss } from "@/data/bosses";
+import { BOSSES, bossForMonth, getBoss } from "@/data/bosses";
 import { getDilemma } from "@/data/dilemmas";
 import { getClass } from "@/data/classes";
 import { getQuiz, quizForMonth } from "@/data/quiz";
@@ -8,6 +8,7 @@ import {
   BOSS_DEFEAT_MORALE_PENALTY,
   resolveBoss,
 } from "./bosses";
+import { applyScenario, scenarioTurn } from "./scenarios";
 import { simulateTurn } from "./simulateTurn";
 import { addXp, emptyXp } from "./xp";
 import {
@@ -109,6 +110,22 @@ function advanceMonth(state: GameState): GameState {
   return { ...state, month: state.month + 1, phase: { kind: "planning" } };
 }
 
+/** Resolves the current planning month with the balanced default decision, through report and event. */
+function resolveMonthWithDefault(state: GameState): GameState {
+  const result = simulateTurn({
+    seed: state.seed,
+    month: state.month,
+    venture: state.venture,
+    decision: defaultDecision(state.venture),
+    relics: state.relics,
+    collectedCards: state.cards,
+    streak: state.streak,
+  });
+  let next = reducer(state, { kind: "TURN_RESOLVED", response: { mode: state.mode, result } });
+  next = reducer(next, { kind: "DISMISS_REPORT" });
+  return reducer(next, { kind: "DISMISS_EVENT" });
+}
+
 export function reducer(state: GameState, action: Action): GameState {
   switch (action.kind) {
     case "START_GAME":
@@ -146,18 +163,40 @@ export function reducer(state: GameState, action: Action): GameState {
     case "SKIP_TO_BOSS": {
       // Resolves the current boss month with the balanced default decision and jumps to the fight.
       if (state.phase.kind !== "planning" || !bossForMonth(state.month)) return state;
-      const result = simulateTurn({
-        seed: state.seed,
-        month: state.month,
-        venture: state.venture,
-        decision: defaultDecision(state.venture),
-        relics: state.relics,
-        collectedCards: state.cards,
-        streak: state.streak,
-      });
-      let next = reducer(state, { kind: "TURN_RESOLVED", response: { mode: state.mode, result } });
-      next = reducer(next, { kind: "DISMISS_REPORT" });
-      return reducer(next, { kind: "DISMISS_EVENT" });
+      return resolveMonthWithDefault(state);
+    }
+    case "JUMP_TO_BOSS": {
+      // From planning, or from a boss result, fast-forwards real months to the next unfought boss.
+      let from = state;
+      if (from.phase.kind === "boss" && from.phase.step.kind === "result") {
+        if (from.month >= TOTAL_MONTHS) return state;
+        from = reducer(from, { kind: "BOSS_CONTINUE" });
+      }
+      if (from.phase.kind !== "planning") return state;
+      const month = from.month;
+      const target = BOSSES.find((b) => b.month >= month && !from.bossesDefeated.includes(b.id));
+      if (!target) return state;
+      let next = from;
+      while (next.phase.kind === "planning" && next.month <= target.month) {
+        next = resolveMonthWithDefault(next);
+      }
+      return next;
+    }
+    case "APPLY_SCENARIO": {
+      if (state.phase.kind !== "planning") return state;
+      const venture = applyScenario(state.venture, action.scenario);
+      const last = lastTurn(state);
+      const history = last
+        ? [...state.history.slice(0, -1), scenarioTurn(last, venture)]
+        : state.history;
+      const next: GameState = { ...state, venture, history };
+      if (venture.cash < 0) {
+        return {
+          ...next,
+          phase: { kind: "postMortem", outcome: { kind: "finalDeath", month: state.month } },
+        };
+      }
+      return next;
     }
     case "CONTINUE":
       return action.state;
