@@ -1,11 +1,12 @@
 "use client";
 
-import { BookOpen, Compass } from "lucide-react";
+import { BookOpen, Compass, FastForward } from "lucide-react";
 import { runwayMonths } from "@/lib/economics";
+import { bossForMonth } from "@/data/bosses";
 import { effectiveStage } from "@/lib/game/guide";
 import { vitals } from "@/lib/game/preview";
 import type { GameState } from "@/lib/game/types";
-import { BTN_GHOST } from "@/components/ui/styles";
+import { BTN_GHOST, BTN_GOLD } from "@/components/ui/styles";
 import { ComboStreak } from "./ComboStreak";
 import { EcgLifeline } from "./EcgLifeline";
 import { IqBar } from "./IqBar";
@@ -18,11 +19,13 @@ export interface TopBarProps {
   readonly state: GameState;
   readonly onOpenCodex: () => void;
   readonly onToggleGuided: () => void;
+  readonly onSkipToBoss: () => void;
 }
 
-export function TopBar({ state, onOpenCodex, onToggleGuided }: TopBarProps) {
+export function TopBar({ state, onOpenCodex, onToggleGuided, onSkipToBoss }: TopBarProps) {
   const v = vitals(state.venture, state.history[state.history.length - 1]);
   const stage = effectiveStage(state);
+  const canSkip = state.phase.kind === "planning" && bossForMonth(state.month) !== undefined;
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-stone-700 bg-gradient-to-b from-stone-900 to-zinc-950 px-4 py-3 shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
       <EcgLifeline runwayMonths={runwayMonths(v.runway)} />
@@ -40,6 +43,16 @@ export function TopBar({ state, onOpenCodex, onToggleGuided }: TopBarProps) {
         >
           <Compass size={16} aria-hidden /> {state.guided ? "Guided Mode: ON" : "Full Sandbox"}
         </button>
+        {canSkip ? (
+          <button
+            type="button"
+            onClick={onSkipToBoss}
+            title="Resolve this month with a balanced plan and go straight to the Boardroom Boss Battle."
+            className={`${BTN_GOLD} !px-3 !py-2 text-sm`}
+          >
+            <FastForward size={16} aria-hidden /> Skip to Boss
+          </button>
+        ) : null}
         <ModeBadge mode={state.mode} />
         <SoundToggle />
         <button type="button" onClick={onOpenCodex} className={`${BTN_GHOST} !px-3 !py-2 text-sm`}>

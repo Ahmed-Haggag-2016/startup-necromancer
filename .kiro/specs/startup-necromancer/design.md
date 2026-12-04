@@ -471,3 +471,10 @@ Single route `src/app/page.tsx` renders `<GameRoot/>`. Layout at desktop width (
 - `GameState.guided: boolean` and action `SET_GUIDED`. New games and START_GAME set `guided: true`; `createDemoState` sets `false`. `parseSave` treats a missing `guided` as `true` and rejects non-booleans.
 - `src/lib/game/guide.ts` is pure: `stageForMonth` (1-3, 4-6, 7-12), `effectiveStage` (sandbox is always stage 3), `isChannelUnlocked`, `ritualsUnlocked`, lock badge texts and `advisorGuide`, which returns the whisper text and the control to highlight.
 - UI: `AdvisorWhisper` and `LockedPanel` in `components/deck/`; `CommandDeck` tracks which controls were touched; `.guide-pulse` in `globals.css` with a static ring under reduced motion. `Vitals` gains `netCashFlow` (additive, formulas untouched).
+
+## 11. Explainer, Knowledge Checks and Skip to Boss
+
+- `src/lib/game/explain.ts`: pure `explainTurn(before, prevMetrics, turn)` returns the cause chain strings from values the engine already produced. `MonthReport` renders them under "Why did that happen?"; `GameRoot` supplies `before` and `prevMetrics` from `history`.
+- `src/data/quiz.ts`: typed `QUIZ` (two questions for month 3, two for month 6) with `getQuiz` and `quizForMonth`. `GameState.quiz` holds `QuizRecord` entries (`choice` is null when skipped). Actions `QUIZ_ANSWER` (awards `addXp` to the question pillar once) and `QUIZ_SKIP`. `parseSave` validates quiz records against the data and defaults a missing field to `[]`.
+- `KnowledgeCheck.tsx` renders under the report in Guided Mode only. It is a radio group with roving tabindex, heading focus on each question, and no animation. It does not add a game phase, so boss and end flow is untouched.
+- `SKIP_TO_BOSS` (planning phase on a boss month only) reuses `simulateTurn` with `defaultDecision`, then applies `TURN_RESOLVED`, `DISMISS_REPORT` and `DISMISS_EVENT`. The button lives in `TopBar`.

@@ -1,5 +1,6 @@
 import { getEvent } from "@/data/events";
 import { getCard } from "@/data/grimoire";
+import { getQuiz } from "@/data/quiz";
 import { getRelic } from "@/data/relics";
 import {
   BOSS_IDS,
@@ -9,6 +10,7 @@ import {
   type CodexState,
   type GamePhase,
   type GameState,
+  type QuizRecord,
   type RunOutcome,
 } from "./types";
 import {
@@ -44,6 +46,26 @@ function parseStep(x: unknown): BossStep | null {
   if (x.kind === "dilemma") return { kind: "intro" };
   if (x.kind === "result" && isOutcome(x.outcome)) return { kind: "result", outcome: x.outcome };
   return null;
+}
+
+function parseQuiz(x: unknown): readonly QuizRecord[] | null {
+  if (x === undefined) return [];
+  if (!Array.isArray(x)) return null;
+  const out: QuizRecord[] = [];
+  for (const r of x as readonly unknown[]) {
+    if (!isRecord(r) || typeof r.id !== "string" || typeof r.correct !== "boolean") return null;
+    const q = getQuiz(r.id);
+    if (!q || out.some((o) => o.id === r.id)) return null;
+    if (r.choice === null) {
+      if (r.correct) return null;
+      out.push({ id: r.id, choice: null, correct: false });
+    } else if (isInt(r.choice) && r.choice >= 0 && r.choice < q.options.length) {
+      out.push({ id: r.id, choice: r.choice, correct: r.choice === q.correctIndex });
+    } else {
+      return null;
+    }
+  }
+  return out;
 }
 
 function isRunOutcome(x: unknown): x is RunOutcome {
@@ -97,6 +119,8 @@ export function parseSave(raw: unknown): GameState | null {
   if (raw.mode !== "offline" && raw.mode !== "oracle") return null;
   if (typeof raw.isDemo !== "boolean") return null;
   if (raw.guided !== undefined && typeof raw.guided !== "boolean") return null;
+  const quiz = parseQuiz(raw.quiz);
+  if (!quiz) return null;
   return {
     version: 1,
     seed: raw.seed,
@@ -114,6 +138,7 @@ export function parseSave(raw: unknown): GameState | null {
     mode: raw.mode,
     isDemo: raw.isDemo,
     guided: raw.guided ?? true,
+    quiz,
   };
 }
 

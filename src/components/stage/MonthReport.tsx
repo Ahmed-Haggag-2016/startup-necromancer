@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { BookOpen } from "lucide-react";
+import { ArrowDown, BookOpen, HelpCircle } from "lucide-react";
 import { Tablet } from "@/components/ui/Tablet";
 import { FloatingDeltas, type Delta } from "@/components/ui/FloatingDeltas";
 import { BTN_GREEN } from "@/components/ui/styles";
@@ -11,6 +11,8 @@ import { PILLARS, type TurnResult } from "@/lib/game/types";
 
 export interface MonthReportProps {
   readonly turn: TurnResult;
+  /** Plain-English cause chain from explainTurn. */
+  readonly why: readonly string[];
   readonly onShake: () => void;
   readonly onContinue: () => void;
 }
@@ -24,7 +26,7 @@ function Row({ label, term, value, tone = "" }: { readonly label: string; readon
   );
 }
 
-export function MonthReport({ turn, onShake, onContinue }: MonthReportProps) {
+export function MonthReport({ turn, why, onShake, onContinue }: MonthReportProps) {
   const m = turn.metrics;
   const xpTotal = PILLARS.reduce((s, p) => s + turn.xpGain[p], 0);
   const cashBefore = turn.venture.cash - m.netCashFlow + m.debtPaid - m.eventCashDelta;
@@ -65,6 +67,19 @@ export function MonthReport({ turn, onShake, onContinue }: MonthReportProps) {
         <Row label="LTV:CAC" term={`LTV ${money(m.ltv)} / CAC ${money(m.cac)}`} value={m.ltvToCac >= 999 ? "No CAC" : `${m.ltvToCac.toFixed(1)}:1`} />
         {m.debtPaid > 0 ? <Row label="Debt banished" term="Principal repaid" value={money(m.debtPaid)} /> : null}
       </dl>
+      <section aria-labelledby="why-heading" className="rounded border border-stone-700 bg-stone-950/60 p-3">
+        <h3 id="why-heading" className="flex items-center gap-2 font-display text-lg text-amber-200">
+          <HelpCircle size={16} aria-hidden /> Why did that happen?
+        </h3>
+        <ol className="mt-2 space-y-1 text-sm text-stone-200">
+          {why.map((step, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <ArrowDown size={14} className="mt-1 shrink-0 text-emerald-400" aria-hidden />
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
       <button type="button" className={`${BTN_GREEN} w-full`} onClick={onContinue}>
         <BookOpen size={16} aria-hidden /> Consult the Market Lich
       </button>

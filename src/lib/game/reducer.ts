@@ -1,6 +1,7 @@
 import { bossForMonth, getBoss } from "@/data/bosses";
 import { getDilemma } from "@/data/dilemmas";
 import { getClass } from "@/data/classes";
+import { getQuiz, quizForMonth } from "@/data/quiz";
 import { computeTier } from "./archetype";
 import {
   BOSS_DEFEAT_CASH_PENALTY,
@@ -52,6 +53,7 @@ export function createInitialState(classId: ClassId, seed: number): GameState {
     mode: "offline",
     isDemo: false,
     guided: true,
+    quiz: [],
   };
 }
 
@@ -118,6 +120,45 @@ export function reducer(state: GameState, action: Action): GameState {
       return createDemoState();
     case "SET_GUIDED":
       return { ...state, guided: action.guided };
+    case "QUIZ_ANSWER": {
+      if (state.phase.kind !== "report") return state;
+      const q = getQuiz(action.quizId);
+      if (!q || q.month !== state.month || state.quiz.some((r) => r.id === q.id)) return state;
+      if (!Number.isInteger(action.choice) || action.choice < 0 || action.choice >= q.options.length) {
+        return state;
+      }
+      const correct = action.choice === q.correctIndex;
+      return {
+        ...state,
+        quiz: [...state.quiz, { id: q.id, choice: action.choice, correct }],
+        xp: correct ? addXp(state.xp, { [q.pillar]: q.xp }) : state.xp,
+      };
+    }
+    case "QUIZ_SKIP": {
+      if (state.phase.kind !== "report") return state;
+      const pending = quizForMonth(action.month).filter((q) => !state.quiz.some((r) => r.id === q.id));
+      if (pending.length === 0) return state;
+      return {
+        ...state,
+        quiz: [...state.quiz, ...pending.map((q) => ({ id: q.id, choice: null, correct: false }))],
+      };
+    }
+    case "SKIP_TO_BOSS": {
+      // Resolves the current boss month with the balanced default decision and jumps to the fight.
+      if (state.phase.kind !== "planning" || !bossForMonth(state.month)) return state;
+      const result = simulateTurn({
+        seed: state.seed,
+        month: state.month,
+        venture: state.venture,
+        decision: defaultDecision(state.venture),
+        relics: state.relics,
+        collectedCards: state.cards,
+        streak: state.streak,
+      });
+      let next = reducer(state, { kind: "TURN_RESOLVED", response: { mode: state.mode, result } });
+      next = reducer(next, { kind: "DISMISS_REPORT" });
+      return reducer(next, { kind: "DISMISS_EVENT" });
+    }
     case "CONTINUE":
       return action.state;
     case "REPLAY":
