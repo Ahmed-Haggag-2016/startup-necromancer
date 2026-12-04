@@ -11,7 +11,7 @@ import { lessonsLearned } from "./end/PostMortem";
 import { AmbientCanvas } from "./ui/AmbientCanvas";
 import { BurstCanvas } from "./ui/BurstCanvas";
 import { ResurrectionFx } from "./ui/ResurrectionFx";
-import { SFX_RECIPES } from "@/lib/audio/sfx";
+import { SFX_RECIPES, runSfx } from "@/lib/audio/sfx";
 import { GameRoot } from "./GameRoot";
 import { TopBar } from "./hud/TopBar";
 import { EventModal } from "./stage/EventModal";
@@ -137,6 +137,29 @@ describe("render smoke", () => {
   it("defines a synth recipe for every sound effect including resurrect", () => {
     expect(typeof SFX_RECIPES.resurrect).toBe("function");
     for (const fn of Object.values(SFX_RECIPES)) expect(typeof fn).toBe("function");
+  });
+
+  it("schedules audio nodes when resurrect runs against a stub output", () => {
+    const created: string[] = [];
+    const param = {
+      value: 0,
+      setValueAtTime: noop,
+      linearRampToValueAtTime: noop,
+      exponentialRampToValueAtTime: noop,
+    };
+    const node = () => ({ connect: noop, disconnect: noop, start: noop, stop: noop, frequency: param, gain: param, Q: param, type: "", onended: null, buffer: null, loop: false });
+    const ctx = {
+      currentTime: 0,
+      sampleRate: 8000,
+      createOscillator: () => (created.push("osc"), node()),
+      createGain: () => (created.push("gain"), node()),
+      createBiquadFilter: () => (created.push("filter"), node()),
+      createBufferSource: () => (created.push("noise"), node()),
+      createBuffer: () => ({ getChannelData: () => new Float32Array(8000) }),
+    };
+    runSfx("resurrect", { ctx: ctx as unknown as AudioContext, dest: node() as unknown as AudioNode }, { intensity: 0.8 });
+    expect(created.filter((c) => c === "osc").length).toBeGreaterThanOrEqual(5);
+    expect(created).toContain("noise");
   });
 
   it("renders coach chip, shortcuts, how-it-works, lessons and share button", async () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
-import { cacPaybackMonths, demandRatio, ltv, ltvToCac, runway } from "@/lib/economics";
+import { cacPaybackMonths, clampPrice, demandRatio, ltv, ltvToCac, runway } from "@/lib/economics";
 
 const SERVER = fileURLToPath(new URL("./server.mjs", import.meta.url));
 
@@ -75,5 +75,23 @@ describe("necromancer MCP server over stdio", () => {
   it("returns the no-CAC sentinel instead of NaN", async () => {
     const [r] = await converse([call(1, "cac_ratio", { arpu: 50, grossMargin: 0.8, churn: 0.09, cac: 0 })]);
     expect(payload(r).ltvToCac).toBe(999);
+  });
+
+  it("matches the game's formulas on edge values", async () => {
+    const replies = await converse([
+      call(1, "ltv", { arpu: 50, grossMargin: 0.8, churn: 0 }),
+      call(2, "ltv", { arpu: 50, grossMargin: 1.5, churn: 0.1 }),
+      call(3, "cac_ratio", { arpu: 50, grossMargin: 0.8, churn: 0.1, cac: -10 }),
+      call(4, "cac_ratio", { arpu: 0, grossMargin: 0.8, churn: 0.1, cac: 100 }),
+      call(5, "price_elasticity", { fromPrice: 50, toPrice: 500, elasticity: 1.5 }),
+      call(6, "price_elasticity", { fromPrice: 50, toPrice: 1, elasticity: 1.5 }),
+    ]);
+    const byId = new Map(replies.map((r) => [r.id, r]));
+    expect(payload(byId.get(1)!).ltv).toBeCloseTo(ltv(50, 0.8, 0), 9);
+    expect(payload(byId.get(2)!).ltv).toBeCloseTo(ltv(50, 1.5, 0.1), 9);
+    expect(payload(byId.get(3)!).ltvToCac).toBe(ltvToCac(ltv(50, 0.8, 0.1), -10));
+    expect(payload(byId.get(4)!).ltvToCac).toBe(ltvToCac(ltv(0, 0.8, 0.1), 100));
+    expect(payload(byId.get(5)!).demandRatio).toBeCloseTo(demandRatio(50, clampPrice(500, 50), 1.5), 9);
+    expect(payload(byId.get(6)!).demandRatio).toBeCloseTo(demandRatio(50, clampPrice(1, 50), 1.5), 9);
   });
 });

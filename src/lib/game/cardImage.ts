@@ -72,8 +72,8 @@ export function drawCard(card: CardModel): HTMLCanvasElement | null {
   const color = RARITY_COLOR[card.rarity];
 
   const bg = ctx.createLinearGradient(0, 0, 0, 1050);
-  bg.addColorStop(0, "#fef3c7");
-  bg.addColorStop(1, "#fcd34d");
+  bg.addColorStop(0, "#1c1917");
+  bg.addColorStop(1, "#09090b");
   ctx.fillStyle = "#09090b";
   ctx.fillRect(0, 0, 750, 1050);
   ctx.fillStyle = bg;
@@ -82,7 +82,7 @@ export function drawCard(card: CardModel): HTMLCanvasElement | null {
   ctx.strokeStyle = color;
   ctx.strokeRect(30, 30, 690, 990);
 
-  ctx.fillStyle = "#78350f";
+  ctx.fillStyle = "#f59e0b";
   ctx.font = "bold 26px sans-serif";
   ctx.textBaseline = "alphabetic";
   ctx.fillText(card.classTitle.toUpperCase(), 70, 100);
@@ -90,7 +90,7 @@ export function drawCard(card: CardModel): HTMLCanvasElement | null {
   ctx.fillText(card.rarity.toUpperCase(), 680, 100);
   ctx.textAlign = "left";
 
-  ctx.fillStyle = "#1c1917";
+  ctx.fillStyle = "#fef3c7";
   ctx.font = "bold 64px Georgia, serif";
   let y = 190;
   for (const l of wrap(ctx, card.name, 610)) {
@@ -105,6 +105,7 @@ export function drawCard(card: CardModel): HTMLCanvasElement | null {
   }
 
   y = Math.max(y + 40, 560);
+  ctx.fillStyle = "#e7e5e4";
   ctx.font = "32px sans-serif";
   for (const [k, v] of card.stats) {
     ctx.textAlign = "left";
@@ -116,7 +117,7 @@ export function drawCard(card: CardModel): HTMLCanvasElement | null {
     y += 58;
   }
   ctx.textAlign = "center";
-  ctx.fillStyle = "#064e3b";
+  ctx.fillStyle = "#34d399";
   ctx.font = "bold 40px Georgia, serif";
   ctx.fillText(card.rank, 375, 960);
   ctx.textAlign = "left";

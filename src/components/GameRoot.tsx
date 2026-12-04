@@ -21,6 +21,7 @@ import { quizForMonth } from "@/data/quiz";
 import { explainTurn } from "@/lib/game/explain";
 import { createVenture, initialState, reducer } from "@/lib/game/reducer";
 import { resolveTurn } from "@/lib/game/resolveTurn";
+import { shortcutAction } from "@/lib/game/shortcuts";
 import {
   clearSave,
   loadCodex,
@@ -78,17 +79,18 @@ export function GameRoot() {
   }, []);
 
   // Global shortcuts: ? for help, C for the Codex. Ignored while typing or with modifiers.
+  const phaseKind = state.phase.kind;
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
-      if (t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
-      if (e.key === "?") setHelpOpen((o) => !o);
-      else if ((e.key === "c" || e.key === "C") && !helpOpen) setCodexOpen((o) => !o);
+      const typing = t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+      const action = shortcutAction(e, { typing, helpOpen, codexOpen, onStart: phaseKind === "start" });
+      if (action === "toggleHelp") setHelpOpen((o) => !o);
+      else if (action === "toggleCodex") setCodexOpen((o) => !o);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [helpOpen]);
+  }, [helpOpen, codexOpen, phaseKind]);
 
   // Unlock Web Audio on the first user gesture.
   useEffect(() => {

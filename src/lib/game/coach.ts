@@ -27,7 +27,7 @@ export function coachTip(venture: Venture, last: TurnMetrics | null): CoachTip {
     if (Number.isFinite(months) && months < COACH_RUNWAY_MONTHS) {
       return {
         rule: "runway",
-        text: `Only ${months.toFixed(1)} months of runway (cash / net burn) remain. Raise price a little and shift mana away from marketing to stop the Life Drain.`,
+        text: `Only ${months.toFixed(1)} months of runway (cash / net burn) remain. Shift mana away from marketing to slow the Life Drain, and nudge price up only if the slider preview shows demand holding.`,
       };
     }
   }
