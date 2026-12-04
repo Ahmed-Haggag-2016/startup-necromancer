@@ -2,50 +2,50 @@
 
 Sequential checklist. Each task leaves the repo building. Gate after every task group: `npm run lint`, `npx tsc --noEmit`, `npm run build` (steering rules). Requirement numbers refer to `requirements.md`.
 
-- [ ] 1. Foundations and theme
-  - [ ] 1.1 Add `.env.example` (empty `AI_API_KEY=`, `AI_BASE_URL=`, `AI_MODEL=`); confirm `.env*` ignored except the example. _Req 4.13, 11.4_
-  - [ ] 1.2 Configure `next/font` in `src/app/layout.tsx` (display serif/blackletter + mono), update metadata, dark body classes. _Req 10.2_
-  - [ ] 1.3 Rewrite `src/app/globals.css`: palette tokens, `shake`, `pulse`, ECG scroll keyframes, focus-ring utility, `prefers-reduced-motion` overrides. _Req 8.9, 10.1, 10.4_
-  - [ ] 1.4 Create `src/components/ui/Tablet.tsx` (stone/parchment panel) and `Tooltip.tsx` (real-term tooltip), keyboard accessible. _Req 10.1, 10.4_
+- [x] 1. Foundations and theme
+  - [x] 1.1 Add `.env.example` (empty `AI_API_KEY=`, `AI_BASE_URL=`, `AI_MODEL=`); confirm `.env*` ignored except the example. _Req 4.13, 11.4_
+  - [x] 1.2 Set metadata and dark body classes in `src/app/layout.tsx`; display serif and mono fonts are system-font stacks in `globals.css` (no `next/font/google`, so offline builds never fail), dark body classes. _Req 10.2_
+  - [x] 1.3 Rewrite `src/app/globals.css`: palette tokens, `shake`, `pulse`, ECG scroll keyframes, focus-ring utility, `prefers-reduced-motion` overrides. _Req 8.9, 10.1, 10.4_
+  - [x] 1.4 Create `src/components/ui/Tablet.tsx` (stone/parchment panel) and `Tooltip.tsx` (real-term tooltip), keyboard accessible. _Req 10.1, 10.4_
 
-- [ ] 2. Core types and pure economics engine
-  - [ ] 2.1 Create `src/lib/game/types.ts` with all interfaces and unions from design section 2, plus `assertNever`. _Req 11.2_
-  - [ ] 2.2 Implement `src/lib/economics/` (`constants.ts`, `unitEconomics.ts`, `demand.ts`, `cashflow.ts`, `index.ts`): LTV, LTV:CAC, CAC payback, demand elasticity, effective churn/CAC, net cash flow, runway. _Req 7.1 to 7.5_
-  - [ ] 2.3 Implement `src/lib/game/rng.ts` (mulberry32, seeded pick and shuffle). _Req 7.6_
-  - [ ] 2.4 Add Vitest as a devDependency, an `npm test` script, and `vitest.config.ts` (flag this dependency addition in the final report). _Req 7.7_
-  - [ ] 2.5 Write unit tests for economics and rng, including zero churn, zero burn, zero CAC, zero customers, elasticity monotonicity, determinism. _Req 7.7_
+- [x] 2. Core types and pure economics engine
+  - [x] 2.1 Create `src/lib/game/types.ts` with all interfaces and unions from design section 2, plus `assertNever`. _Req 11.2_
+  - [x] 2.2 Implement `src/lib/economics/` (`constants.ts`, `unitEconomics.ts`, `demand.ts`, `cashflow.ts`, `index.ts`): LTV, LTV:CAC, CAC payback, demand elasticity, effective churn/CAC, net cash flow, runway. _Req 7.1 to 7.5_
+  - [x] 2.3 Implement `src/lib/game/rng.ts` (mulberry32, seeded pick and shuffle). _Req 7.6_
+  - [x] 2.4 Add Vitest as a devDependency, an `npm test` script, and `vitest.config.ts` (flag this dependency addition in the final report). _Req 7.7_
+  - [x] 2.5 Write unit tests for economics and rng, including zero churn, zero burn, zero CAC, zero customers, elasticity monotonicity, determinism. _Req 7.7_
 
-- [ ] 3. Game content in `src/data/`
-  - [ ] 3.1 `classes.ts`: GhostSaaS, ZombieMart, BloodTech presets per design table. _Req 1.2 to 1.5_
-  - [ ] 3.2 `events.ts`: at least 24 Market Lich events (at least 4 per pillar) with triggers and effects. _Req 4.1, 4.2_
-  - [ ] 3.3 `grimoire.ts`: one card per event (rule, formula, example). _Req 4.4_
-  - [ ] 3.4 `relics.ts`: at least 8 common/rare relics with unlock rules and 4 legendary boss relics. _Req 4.6, 5.7_
-  - [ ] 3.5 `rituals.ts`: at least 12 Dark Ritual cards (2 per pillar). _Req 3.8, 3.9_
-  - [ ] 3.6 `bosses.ts` and `dilemmas.ts`: 4 bosses (months 3, 6, 9, 12) with thresholds, lessons, and one dilemma each (3 or 4 graded options). _Req 5.2, 5.4_
-  - [ ] 3.7 `archetypes.ts` (at least 8) and `ranks.ts` (rank thresholds). _Req 2.9, 6.5_
-  - [ ] 3.8 Add data-integrity tests: counts, unique ids, every event links to an existing card, every pillar covered, every boss relic exists. _Req 4.1_
+- [x] 3. Game content in `src/data/`
+  - [x] 3.1 `classes.ts`: GhostSaaS, ZombieMart, BloodTech presets per design table. _Req 1.2 to 1.5_
+  - [x] 3.2 `events.ts`: at least 24 Market Lich events (at least 4 per pillar) with triggers and effects. _Req 4.1, 4.2_
+  - [x] 3.3 `grimoire.ts`: one card per event (rule, formula, example). _Req 4.4_
+  - [x] 3.4 `relics.ts`: at least 8 common/rare relics with unlock rules and 4 legendary boss relics. _Req 4.6, 5.7_
+  - [x] 3.5 `rituals.ts`: at least 12 Dark Ritual cards (2 per pillar). _Req 3.8, 3.9_
+  - [x] 3.6 `bosses.ts` and `dilemmas.ts`: 4 bosses (months 3, 6, 9, 12) with thresholds, lessons, and one dilemma each (3 or 4 graded options). _Req 5.2, 5.4_
+  - [x] 3.7 `archetypes.ts` (at least 8) and `ranks.ts` (rank thresholds). _Req 2.9, 6.5_
+  - [x] 3.8 Add data-integrity tests: counts, unique ids, every event links to an existing card, every pillar covered, every boss relic exists. _Req 4.1_
 
-- [ ] 4. Turn simulation and game state
-  - [ ] 4.1 `src/lib/game/simulateTurn.ts`: deterministic turn pipeline (relics, ritual, allocation, demand, churn, cash flow, event selection, XP, card/relic awards). _Req 3.10, 4.3, 4.4, 4.6, 7.6_
-  - [ ] 4.2 `combo.ts` and `xp.ts`: streak multiplier table, XP gain and rank calculation. _Req 2.7, 2.8, 2.9_
-  - [ ] 4.3 `bosses.ts` (logic): evaluate thresholds, grade dilemma answer, compute outcome, XP 500 x combo, relic award. _Req 5.3 to 5.9_
-  - [ ] 4.4 `archetype.ts`: final tier and Founder Archetype selection. _Req 6.5, 6.7_
-  - [ ] 4.5 `reducer.ts`: `GameState`, `Action`, phase transitions (start, planning, report, event, boss, postMortem), Final Death detection, demo preset. _Req 1.6, 1.7, 3.11, 5.1, 5.11, 6.1_
-  - [ ] 4.6 `persistence.ts`: `parseSave` type guards, versioned save, codex key, safe `localStorage` access. _Req 9.1 to 9.5_
-  - [ ] 4.7 Tests: simulateTurn determinism and 12-month smoke run per class, reducer transitions, boss outcomes, persistence rejects corrupt data, combo reset. _Req 2.8, 9.3_
+- [x] 4. Turn simulation and game state
+  - [x] 4.1 `src/lib/game/simulateTurn.ts`: deterministic turn pipeline (relics, ritual, allocation, demand, churn, cash flow, event selection, XP, card/relic awards). _Req 3.10, 4.3, 4.4, 4.6, 7.6_
+  - [x] 4.2 `combo.ts` and `xp.ts`: streak multiplier table, XP gain and rank calculation. _Req 2.7, 2.8, 2.9_
+  - [x] 4.3 `bosses.ts` (logic): evaluate thresholds, grade dilemma answer, compute outcome, XP 500 x combo, relic award. _Req 5.3 to 5.9_
+  - [x] 4.4 `archetype.ts`: final tier and Founder Archetype selection. _Req 6.5, 6.7_
+  - [x] 4.5 `reducer.ts`: `GameState`, `Action`, phase transitions (start, planning, report, event, boss, postMortem), Final Death detection, demo preset. _Req 1.6, 1.7, 3.11, 5.1, 5.11, 6.1_
+  - [x] 4.6 `persistence.ts`: `parseSave` type guards, versioned save, codex key, safe `localStorage` access. _Req 9.1 to 9.5_
+  - [x] 4.7 Tests: simulateTurn determinism and 12-month smoke run per class, reducer transitions, boss outcomes, persistence rejects corrupt data, combo reset. _Req 2.8, 9.3_
 
-- [ ] 5. Web Audio synthesizer
-  - [ ] 5.1 `src/lib/audio/engine.ts`: lazy `AudioContext`, master gain plus compressor, `tone` and `noise` helpers with envelopes and node cleanup, SSR guards. _Req 8.3, 8.4_
-  - [ ] 5.2 `sfx.ts` recipes for all `SfxName` values (exhaustive record). _Req 8.1, 8.2_
-  - [ ] 5.3 `index.ts`: `playSfx`, `isMuted`, `setMuted`, `unlockAudio`; try/catch no-op fallback; mute persisted in `localStorage`. _Req 8.5, 8.6_
-  - [ ] 5.4 `SoundToggle.tsx` with `Volume2`/`VolumeX`. _Req 2.1, 8.5_
+- [x] 5. Web Audio synthesizer
+  - [x] 5.1 `src/lib/audio/engine.ts`: lazy `AudioContext`, master gain plus compressor, `tone` and `noise` helpers with envelopes and node cleanup, SSR guards. _Req 8.3, 8.4_
+  - [x] 5.2 `sfx.ts` recipes for all `SfxName` values (exhaustive record). _Req 8.1, 8.2_
+  - [x] 5.3 `index.ts`: `playSfx`, `isMuted`, `setMuted`, `unlockAudio`; try/catch no-op fallback; mute persisted in `localStorage`. _Req 8.5, 8.6_
+  - [x] 5.4 `SoundToggle.tsx` with `Volume2`/`VolumeX`. _Req 2.1, 8.5_
 
-- [ ] 6. API route and offline fallback
-  - [ ] 6.1 Type guards `isTurnRequest` and `isTurnResponse` in `src/lib/game/validate.ts`. _Req 4.8_
-  - [ ] 6.2 `src/lib/ai/enrich.ts` (server-only, optional, 2.5 s timeout, narrative only). _Req 4.9, 4.10_
-  - [ ] 6.3 `src/app/api/simulate-turn/route.ts`: validate, simulate, optional enrichment, 400 on invalid input. _Req 4.8 to 4.10, 4.13_
-  - [ ] 6.4 Client `resolveTurn()` helper: fetch with 3 s timeout, validate response, fall back to local `simulateTurn`. _Req 4.11_
-  - [ ] 6.5 Tests for validators (valid, malformed, out-of-range) and fallback path. _Req 4.8, 4.11_
+- [x] 6. API route and offline fallback
+  - [x] 6.1 Type guards `isTurnRequest` and `isTurnResponse` in `src/lib/game/validate.ts`. _Req 4.8_
+  - [x] 6.2 `src/lib/ai/enrich.ts` (server-only, optional, 2.5 s timeout, narrative only). _Req 4.9, 4.10_
+  - [x] 6.3 `src/app/api/simulate-turn/route.ts`: validate, simulate, optional enrichment, 400 on invalid input. _Req 4.8 to 4.10, 4.13_
+  - [x] 6.4 Client `resolveTurn()` helper: fetch with 3 s timeout, validate response, fall back to local `simulateTurn`. _Req 4.11_
+  - [x] 6.5 Tests for validators (valid, malformed, out-of-range) and fallback path. _Req 4.8, 4.11_
 
 - [ ] 7. Start screen and game shell
   - [ ] 7.1 `GameRoot.tsx`: reducer, load save on mount, persist after each turn, audio unlock effect, aria-live announcer, `ShakeLayer`. _Req 9.1, 9.4, 10.5_
@@ -72,7 +72,7 @@ Sequential checklist. Each task leaves the repo building. Gate after every task 
 
 - [ ] 11. Boardroom Boss Battles
   - [ ] 11.1 `BossBattle.tsx`, `BossHpBar.tsx`: intro with taunt, alarm sound, screen shake, segmented HP. _Req 5.2, 5.3, 5.10_
-  - [ ] 11.2 `DilemmaTimer.tsx`: 20 s countdown, answer buttons, timeout as wrong, hit/critical sfx. _Req 5.4 to 5.6_
+  - [ ] 11.2 `DilemmaTimer.tsx`: 15 s countdown, answer buttons, timeout as wrong, hit/critical sfx. _Req 5.4 to 5.6_
   - [ ] 11.3 `BossResult.tsx`: victory (Legendary Relic, 500 XP, fanfare) and defeat (penalty, defeat sound) with lesson text. _Req 5.7 to 5.9_
 
 - [ ] 12. Post-Mortem and Founder Card

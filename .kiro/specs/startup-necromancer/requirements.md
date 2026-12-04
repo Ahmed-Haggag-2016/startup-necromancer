@@ -103,7 +103,7 @@ EARS patterns used: **Ubiquitous** (The system shall), **Event-driven** (WHEN ..
 1. WHEN the player resolves month 3, 6, 9, or 12, THE SYSTEM SHALL start a Boardroom Boss Battle after the month report.
 2. THE SYSTEM SHALL define four named business bosses, one per quarter, each with a title, taunt, pillar focus, and a set of metric thresholds (for example runway, LTV:CAC, gross margin, churn, morale, or Soul Income).
 3. THE SYSTEM SHALL show a boss HP bar made of the boss's threshold checks, where each unmet threshold keeps its share of HP.
-4. THE SYSTEM SHALL present one fast strategic dilemma question with 3 or 4 options and a visible countdown timer (default 20 seconds).
+4. THE SYSTEM SHALL present one fast strategic dilemma question with 3 or 4 options and a visible countdown timer (default 15 seconds).
 5. WHEN the player picks the best option, THE SYSTEM SHALL deal critical damage and play the critical hit sound; a partially correct option SHALL deal normal damage; a wrong option SHALL deal none.
 6. WHEN the timer expires with no answer, THE SYSTEM SHALL treat the dilemma as wrong.
 7. WHEN the boss HP reaches 0 (thresholds met and dilemma answered at least partially correct), THE SYSTEM SHALL show a victory screen, award a Legendary Relic and 500 XP (scaled by the combo multiplier), and play the level-up fanfare.

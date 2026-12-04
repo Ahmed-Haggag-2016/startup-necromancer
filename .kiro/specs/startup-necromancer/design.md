@@ -253,7 +253,7 @@ export interface Dilemma {
   readonly id: string;
   readonly question: string;
   readonly options: readonly DilemmaOption[];   // 3 or 4
-  readonly seconds: number;                     // default 20
+  readonly seconds: number;                     // default 15
 }
 export interface DilemmaOption {
   readonly text: string;
@@ -333,7 +333,7 @@ All functions are pure, take plain numbers, and return numbers or discriminated 
 | Soul Income (MRR) | `customers x price` | ARPU = price |
 | Gross profit | `revenue x grossMargin` | COGS = `revenue x (1 - grossMargin)` |
 | LTV | `ARPU x grossMargin / churn` | churn clamped to `MIN_CHURN = 0.005` |
-| LTV:CAC | `LTV / CAC` | `CAC <= 0` returns `Number.POSITIVE_INFINITY` wrapped by `formatRatio` to "Undying"/"No CAC" |
+| LTV:CAC | `LTV / CAC` | `CAC <= 0` returns the finite sentinel `NO_CAC_RATIO = 999` (JSON safe), shown by `formatRatio` as "No CAC" |
 | CAC payback (months) | `CAC / (ARPU x grossMargin)` | `ARPU x GM <= 0` returns `Infinity` |
 | Demand at price p | `customers = refCustomers x (p / refPrice)^(-elasticity)` | constant elasticity; `p` clamped to `[0.4, 2.5] x refPrice` |
 | % demand change | `(p / refPrice)^(-e) - 1` | for the live preview |
@@ -343,7 +343,7 @@ All functions are pure, take plain numbers, and return numbers or discriminated 
 | Runway | `cash / lifeDrain` | `lifeDrain = 0` returns `{ kind: "undying" }` |
 | New customers | `marketingSpend / effectiveCac x viralFactor` | `viralFactor = 1 + k`, `k` in `[0, 0.4]` from product quality |
 | Churned customers | `customers x effectiveChurn` | rounded with deterministic rounding |
-| Effective churn | `clamp(baseChurn - 0.0006 x (quality - 50) + 0.0008 x (50 - morale) + priceStress, MIN_CHURN, 0.35)` | `priceStress = max(0, p/refPrice - 1) x 0.02` |
+| Effective churn | `clamp(baseChurn - 0.0003 x (quality - 50) + 0.0004 x (50 - morale) + priceStress, MIN_CHURN, 0.35)` | `priceStress = max(0, p/refPrice - 1) x 0.02` |
 | Effective CAC | `cac x (1 + 0.15 x max(0, spendIntensity - 1))` | diminishing returns on heavy spend |
 | Productivity | `0.6 + 0.4 x morale / 100` | scales R&D effect |
 | R&D effect | `qualityGain = (rdSpend / rdScale) x productivity`, clamp 0..100 | |
