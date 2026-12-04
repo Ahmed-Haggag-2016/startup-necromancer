@@ -16,6 +16,8 @@ Resurrect a dying startup in 12 months. Startup Necromancer is a dark-fantasy RP
 
 Judges: click **Quick Judge Demo (Boss Fight Ready)** on the start screen. It drops you at month 3, one click from the first boss.
 
+Presenting this to judges? See the [3 minute demo script](docs/DEMO_SCRIPT.md), with click paths, a submission blurb and a backup plan.
+
 In-world terms map to real ones: Soul Income is revenue, Life Drain is net burn, Days Until Final Death is runway, Lifeline Mana is cash. Tooltips and subtitles show the real term.
 
 ## Offline vs Oracle mode
