@@ -18,8 +18,6 @@ Judges: click **Quick Judge Demo (Boss Fight Ready)** on the start screen. It dr
 
 The optional AI path is rate limited per client IP (`RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`, see `.env.example`). The counter lives in server memory, so on serverless hosts the limit applies per instance, and the IP is read from `x-forwarded-for`, so deploy behind a proxy that sets it.
 
-Presenting this to judges? See the [3 minute demo script](docs/DEMO_SCRIPT.md), with click paths, a submission blurb and a backup plan.
-
 In-world terms map to real ones: Soul Income is revenue, Life Drain is net burn, Days Until Final Death is runway, Lifeline Mana is cash. Tooltips and subtitles show the real term.
 
 ## Offline vs Oracle mode
