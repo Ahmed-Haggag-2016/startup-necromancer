@@ -7,9 +7,11 @@ import { PostMortem } from "./end/PostMortem";
 import { GameRoot } from "./GameRoot";
 import { TopBar } from "./hud/TopBar";
 import { EventModal } from "./stage/EventModal";
+import { KnowledgeCheck } from "./stage/KnowledgeCheck";
 import { MonthReport } from "./stage/MonthReport";
 import { PlanningOverview } from "./stage/PlanningOverview";
 import { StartScreen } from "./start/StartScreen";
+import { QUIZ } from "@/data/quiz";
 import { createDemoState, createInitialState, reducer } from "@/lib/game/reducer";
 import { simulateTurn } from "@/lib/game/simulateTurn";
 import { defaultDecision } from "@/lib/game/reducer";
@@ -36,7 +38,7 @@ describe("render smoke", () => {
 
   it("renders the planning view, HUD, deck and codex", () => {
     const s = createDemoState();
-    expect(renderToStaticMarkup(<TopBar state={s} onOpenCodex={noop} onToggleGuided={noop} />)).toContain("Business IQ");
+    expect(renderToStaticMarkup(<TopBar state={s} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />)).toContain("Business IQ");
     expect(renderToStaticMarkup(<PlanningOverview state={s} />)).toContain("Month 3");
     const deck = renderToStaticMarkup(<CommandDeck state={s} busy={false} onResolve={noop} />);
     expect(deck).toContain("Resolve the Month");
@@ -49,7 +51,10 @@ describe("render smoke", () => {
   it("renders report, event with Founder Rule card, and the boss phases", () => {
     const s = afterResolve();
     const turn = s.history[s.history.length - 1];
-    expect(renderToStaticMarkup(<MonthReport turn={turn} onShake={noop} onContinue={noop} />)).toContain("Month 3 Report");
+    const report = renderToStaticMarkup(<MonthReport turn={turn} why={["You held price at $50", "Net cash flow +$10"]} onShake={noop} onContinue={noop} />);
+    expect(report).toContain("Month 3 Report");
+    expect(report).toContain("Why did that happen?");
+    expect(report).toContain("You held price at $50");
     const ev = renderToStaticMarkup(<EventModal turn={turn} bossNext onShake={noop} onContinue={noop} />);
     expect(ev).toContain("Founder Rule");
     expect(ev).toContain(turn.narrative.slice(0, 20));
@@ -87,8 +92,26 @@ describe("render smoke", () => {
     const demo = renderToStaticMarkup(<CommandDeck state={createDemoState()} busy={false} onResolve={noop} />);
     expect(demo).toContain("Resolve the Month");
     expect(demo).toContain("Team Wellness");
-    const bar = renderToStaticMarkup(<TopBar state={base} onOpenCodex={noop} onToggleGuided={noop} />);
+    const bar = renderToStaticMarkup(<TopBar state={base} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />);
     for (const t of ["Guided Mode: ON", "Cash Left", "Monthly Profit/Loss", "Months Until Broke", "Happy Customers"]) expect(bar).toContain(t);
-    expect(renderToStaticMarkup(<TopBar state={createDemoState()} onOpenCodex={noop} onToggleGuided={noop} />)).toContain("Full Sandbox");
+    expect(renderToStaticMarkup(<TopBar state={createDemoState()} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />)).toContain("Full Sandbox");
+  });
+
+  it("renders the knowledge check with radio semantics and a skip button", () => {
+    const qs = QUIZ.filter((q) => q.month === 3);
+    const html = renderToStaticMarkup(<KnowledgeCheck questions={qs} records={[]} onAnswer={noop} onSkip={noop} />);
+    expect(html).toContain("Knowledge Check 1 of 2");
+    expect(html).toContain('role="radiogroup"');
+    expect(html).toContain('role="radio"');
+    expect(html).toContain("Skip");
+    const done = qs.map((q) => ({ id: q.id, choice: null, correct: false }));
+    expect(renderToStaticMarkup(<KnowledgeCheck questions={qs} records={done} onAnswer={noop} onSkip={noop} />)).toBe("");
+  });
+
+  it("shows Skip to Boss only when planning a boss month", () => {
+    const demo = createDemoState();
+    expect(renderToStaticMarkup(<TopBar state={demo} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />)).toContain("Skip to Boss");
+    const m1 = { ...createInitialState("ghostSaas", 1), phase: { kind: "planning" } as const };
+    expect(renderToStaticMarkup(<TopBar state={m1} onOpenCodex={noop} onToggleGuided={noop} onSkipToBoss={noop} />)).not.toContain("Skip to Boss");
   });
 });

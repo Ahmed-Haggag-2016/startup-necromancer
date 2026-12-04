@@ -283,6 +283,25 @@ export type GamePhase =
   | { readonly kind: "boss"; readonly bossId: BossId; readonly step: BossStep }
   | { readonly kind: "postMortem"; readonly outcome: RunOutcome };
 
+export interface QuizQuestion {
+  readonly id: string;
+  /** Guided Mode shows this question after the month report. */
+  readonly month: 3 | 6;
+  readonly pillar: Pillar;
+  readonly question: string;
+  readonly options: readonly string[];
+  readonly correctIndex: number;
+  readonly explanation: string;
+  readonly xp: number;
+}
+
+/** A recorded knowledge check. choice is null when the player skipped it. */
+export interface QuizRecord {
+  readonly id: string;
+  readonly choice: number | null;
+  readonly correct: boolean;
+}
+
 export interface GameState {
   readonly version: 1;
   readonly seed: number;
@@ -301,6 +320,8 @@ export interface GameState {
   readonly isDemo: boolean;
   /** Guided Campaign Mode: unlock controls progressively. False means Full Sandbox. */
   readonly guided: boolean;
+  /** Answered or skipped knowledge checks. Missing in old saves, loads as empty. */
+  readonly quiz: readonly QuizRecord[];
 }
 
 export type Action =
@@ -314,6 +335,9 @@ export type Action =
   | { readonly kind: "BOSS_BEGIN_DILEMMA" }
   | { readonly kind: "BOSS_ANSWER"; readonly optionIndex: number | null }
   | { readonly kind: "BOSS_CONTINUE" }
+  | { readonly kind: "QUIZ_ANSWER"; readonly quizId: string; readonly choice: number }
+  | { readonly kind: "QUIZ_SKIP"; readonly month: number }
+  | { readonly kind: "SKIP_TO_BOSS" }
   | { readonly kind: "REPLAY" };
 
 export interface CodexState {

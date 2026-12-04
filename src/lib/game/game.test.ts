@@ -335,4 +335,45 @@ describe("guided campaign mode", () => {
     expect(parseSave(JSON.parse(JSON.stringify({ ...s, guided: "yes" })) as unknown)).toBeNull();
     expect(parseSave(JSON.parse(JSON.stringify(s)) as unknown)?.guided).toBe(false);
   });
+
+  it("answers knowledge checks, awards pillar IQ once, and ignores bad input", () => {
+    const base = createDemoState();
+    const s0: GameState = { ...base, guided: true, phase: { kind: "report", turn: base.history[1] }, month: 3, quiz: [] };
+    const right = reducer(s0, { kind: "QUIZ_ANSWER", quizId: "quiz-runway", choice: 1 });
+    expect(right.quiz).toEqual([{ id: "quiz-runway", choice: 1, correct: true }]);
+    expect(right.xp.finance).toBe(s0.xp.finance + 40);
+    expect(reducer(right, { kind: "QUIZ_ANSWER", quizId: "quiz-runway", choice: 1 })).toBe(right);
+    const wrong = reducer(s0, { kind: "QUIZ_ANSWER", quizId: "quiz-cac-ltv", choice: 0 });
+    expect(wrong.quiz[0].correct).toBe(false);
+    expect(wrong.xp).toEqual(s0.xp);
+    expect(reducer(s0, { kind: "QUIZ_ANSWER", quizId: "quiz-runway", choice: 9 })).toBe(s0);
+    expect(reducer(s0, { kind: "QUIZ_ANSWER", quizId: "quiz-churn-lifetime", choice: 2 })).toBe(s0);
+    const skipped = reducer(right, { kind: "QUIZ_SKIP", month: 3 });
+    expect(skipped.quiz.map((r) => r.id).sort()).toEqual(["quiz-cac-ltv", "quiz-runway"]);
+    expect(skipped.xp).toEqual(right.xp);
+  });
+
+  it("persists quiz records and loads old or tampered saves safely", () => {
+    const base = createDemoState();
+    const s: GameState = { ...base, quiz: [{ id: "quiz-runway", choice: 1, correct: true }] };
+    expect(parseSave(JSON.parse(JSON.stringify(s)) as unknown)?.quiz).toEqual(s.quiz);
+    const { quiz: _q, ...legacy } = s;
+    void _q;
+    expect(parseSave(JSON.parse(JSON.stringify(legacy)) as unknown)?.quiz).toEqual([]);
+    const bad = (quiz: unknown): unknown => parseSave(JSON.parse(JSON.stringify({ ...s, quiz })) as unknown);
+    expect(bad("x")).toBeNull();
+    expect(bad([{ id: "nope", choice: 0, correct: false }])).toBeNull();
+    expect(bad([{ id: "quiz-runway", choice: 7, correct: false }])).toBeNull();
+    expect(bad([{ id: "quiz-runway", choice: null, correct: true }])).toBeNull();
+  });
+
+  it("Skip to Boss goes from the demo to the boss intro in one action", () => {
+    const demo = createDemoState();
+    expect(demo.month).toBe(3);
+    const next = reducer(demo, { kind: "SKIP_TO_BOSS" });
+    expect(next.phase).toEqual({ kind: "boss", bossId: "auditorOfAshes", step: { kind: "intro" } });
+    expect(next.history).toHaveLength(3);
+    const m1: GameState = { ...createInitialState("ghostSaas", 1), phase: { kind: "planning" } };
+    expect(reducer(m1, { kind: "SKIP_TO_BOSS" })).toBe(m1);
+  });
 });

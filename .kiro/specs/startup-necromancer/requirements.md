@@ -197,3 +197,13 @@ EARS patterns used: **Ubiquitous** (The system shall), **Event-driven** (WHEN ..
 5. An "Advisor Whisper" banner above the Command Deck gives one plain-English sentence for the current step, and the recommended control has a pulsing highlight that stops animating under prefers-reduced-motion.
 6. HUD cards use Cash Left, Monthly Profit/Loss, Months Until Broke and Happy Customers as primary text, with the RPG term as a subtitle. The right panel shows only the pillars and stats relevant to the stage.
 7. Saves without the `guided` field load with Guided Mode ON. Economics formulas are unchanged.
+
+## Requirement 13: Explainer, Knowledge Checks and Skip to Boss
+
+**User Story:** As a player or judge, I want to see why my numbers moved, test what I learned, and reach a boss fight fast.
+
+1. Every month report shows a "Why did that happen?" cause chain in plain English (price change, customers gained and lost, gross profit per customer, spending change, net cash flow). It works in Guided Mode and Full Sandbox and handles unchanged price and zero customers.
+2. In Guided Mode only, the month 3 and month 6 reports are followed by two optional Knowledge Checks each, with 3 or 4 options, an explanation, and a Skip button. They are keyboard operable (arrow keys and Enter) and never block boss fights or the end screen.
+3. A correct answer awards XP to the question's Business IQ pillar once. Answered and skipped checks are saved. Saves without the `quiz` field load with an empty list.
+4. A "Skip to Boss" button appears in the top bar while planning a month that ends in a Boardroom Boss Battle. It resolves that month with the balanced default plan and opens the boss intro. Quick Judge Demo plus Skip to Boss reaches the month 3 boss in 2 clicks.
+5. Economics formulas are unchanged.

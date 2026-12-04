@@ -96,3 +96,9 @@ Sequential checklist. Each task leaves the repo building. Gate after every task 
   - [x] 15.1 `guided` flag, `SET_GUIDED`, save migration, pure `guide.ts`.
   - [x] 15.2 Advisor Whisper banner, locked panels, pulsing highlight, plain-English HUD labels, stage-aware right panel, top bar toggle.
   - [x] 15.3 Tests for stages, advisor text, reducer, save migration and rendering.
+
+- [x] 16. Explainer, Knowledge Checks and Skip to Boss (Requirement 13)
+  - [x] 16.1 `explain.ts` and the "Why did that happen?" section in `MonthReport.tsx`, with tests.
+  - [x] 16.2 `quiz.ts`, `GameState.quiz`, `QUIZ_ANSWER` and `QUIZ_SKIP`, save validation with backwards compatibility, tests.
+  - [x] 16.3 `KnowledgeCheck.tsx` wired into `GameRoot.tsx` for Guided Mode at months 3 and 6.
+  - [x] 16.4 `SKIP_TO_BOSS` action and top bar button, tests.
