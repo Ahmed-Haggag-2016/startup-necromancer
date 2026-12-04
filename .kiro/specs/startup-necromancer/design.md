@@ -478,3 +478,21 @@ Single route `src/app/page.tsx` renders `<GameRoot/>`. Layout at desktop width (
 - `src/data/quiz.ts`: typed `QUIZ` (two questions for month 3, two for month 6) with `getQuiz` and `quizForMonth`. `GameState.quiz` holds `QuizRecord` entries (`choice` is null when skipped). Actions `QUIZ_ANSWER` (awards `addXp` to the question pillar once) and `QUIZ_SKIP`. `parseSave` validates quiz records against the data and defaults a missing field to `[]`.
 - `KnowledgeCheck.tsx` renders under the report in Guided Mode only. It is a radio group with roving tabindex, heading focus on each question, and no animation. It does not add a game phase, so boss and end flow is untouched.
 - `SKIP_TO_BOSS` (planning phase on a boss month only) reuses `simulateTurn` with `defaultDecision`, then applies `TURN_RESOLVED`, `DISMISS_REPORT` and `DISMISS_EVENT`. The button lives in `TopBar`.
+
+## 12. Wow Visuals and Audio
+
+- `AmbientCanvas`, `BurstCanvas` and `ResurrectionFx` in `components/ui/` are canvas 2D, `aria-hidden`, bounded in particle count and cancel their `requestAnimationFrame` loop on unmount. `motion.ts` exports `prefersReducedMotion()` (true on the server) which gates every loop.
+- `resurrect` joins the `SfxName` union and the exhaustive switch in `sfx.ts`: a five-note rising chord, a filtered sawtooth swell and a noise shimmer, brighter with `intensity`.
+- `EcgLifeline` pace follows runway. CSS effects sit in `globals.css` with matching `prefers-reduced-motion` blocks.
+
+## 13. Coach, Share Card and Start Screen
+
+- `src/lib/game/coach.ts` is pure: it maps vitals to one suggestion string and the control to highlight. `CoachChip` renders it.
+- `src/lib/game/cardImage.ts` draws the Founder Card to a canvas and returns a blob for `ShareCardButton`. `ShortcutsOverlay` is a focus-trapped dialog opened with `?`.
+- `PostMortem` adds lessons learned from run history. `StartScreen` shows one primary button and collapses the rest.
+
+## 14. Kiro Tooling
+
+- `tools/necromancer-mcp/server.mjs` reads newline-delimited JSON-RPC 2.0 from stdin. `handleMessage` is exported and pure. The formulas are re-implemented with the same clamps and sentinels as `src/lib/economics` (MIN_CHURN 0.005, NO_CAC_RATIO 999, price clamp 0.4x to 2.5x) because the game code is TypeScript and the server must run with plain `node`.
+- `server.test.ts` spawns the server over stdio and compares each tool with the game's functions. `vitest.config.ts` includes `tools/**/*.test.ts`.
+- `.kiro/settings/mcp.json` registers the server. `.kiro/hooks/a11y-motion-guard.kiro.hook` and `.kiro/steering/ui-wow-and-a11y.md` encode the effect budget and reduced-motion rule.

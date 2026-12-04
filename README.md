@@ -10,7 +10,8 @@ Resurrect a dying startup in 12 months. Startup Necromancer is a dark-fantasy RP
 4. Profitable months build a **combo** (x1.5 at 2 months, x2.0 at 4, x3.0 at 6) that multiplies XP.
 5. On months 3, 6, 9 and 12 a **Boardroom Boss** attacks. Your numbers must meet its thresholds, then you answer a strategic dilemma in 15 seconds. Win to loot a Legendary Relic and 500 XP (times your combo). Lose and you take a cash and morale penalty, but the run goes on.
 6. Open the **Codex of Mastery** any time to see relics, six-pillar Business IQ progress and the real-world formulas.
-7. Finish with a **Post-Mortem Autopsy**, a chart of your run and a collectible **Founder Card**.
+7. Stuck? The **next-move coach** chip suggests one plain-English action, and the **Why did that happen?** panel explains every change. Press `?` for keyboard shortcuts.
+8. Finish with a **Post-Mortem Autopsy**, lessons learned, a chart of your run and a collectible **Founder Card** you can save as an image to share.
 
 **Guided Mode** is ON by default: months 1-3 teach pricing and cash survival, months 4-6 unlock Product R&D and Marketing, months 7-12 unlock Team Wellness, Debt Banishment and Dark Rituals, with an Advisor Whisper banner explaining each step. Use the top bar toggle to switch to **Full Sandbox** at any time.
 
@@ -64,38 +65,41 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## How We Used Kiro
 
-Kiro shaped this project from the first prompt to the last commit. Three features did the work.
+Kiro shaped this project from the first prompt to the last commit. Specs, steering, hooks, an MCP server and vibe coding each had a job.
 
 ### Specs: requirements, design, tasks
 
 Before writing code we wrote a spec in [`.kiro/specs/startup-necromancer/`](.kiro/specs/startup-necromancer/):
 
-- `requirements.md` holds 11 requirements in EARS form ("WHEN the player resolves month 3, THE SYSTEM SHALL start a Boardroom Boss Battle"), each with testable acceptance criteria.
+- `requirements.md` holds the requirements in EARS form ("WHEN the player resolves month 3, THE SYSTEM SHALL start a Boardroom Boss Battle"), each with testable acceptance criteria.
 - `design.md` fixes the architecture, every TypeScript interface, the economics formulas and the Web Audio recipes.
-- `tasks.md` is a 14-step sequential checklist. We approved the spec, then had Kiro execute the tasks in order, checking each one off after lint, type-check, tests and build passed.
+- `tasks.md` is a sequential checklist. Kiro executed the tasks in order and checked each one off after lint, type-check, tests and build passed.
 
-The spec is why the pieces fit. The economics engine, the reducer and the UI were written against shared types, so the game came together without rework. Test targets (zero churn, zero burn, zero CAC, seeded determinism) came straight from the acceptance criteria.
+Later features (Guided Mode, explainer and knowledge checks, wow effects, next-move coach, share card, MCP tooling) were added as new requirements, design sections and tasks first, then built.
 
 ### Steering: rules that apply to every change
 
-[`.kiro/steering/necromancer-rules.md`](.kiro/steering/necromancer-rules.md) is always included in context. It enforces:
+- [`necromancer-rules.md`](.kiro/steering/necromancer-rules.md) is always included. It enforces the dark-fantasy theme, zero `any`, procedural Web Audio only, a playable offline fallback and server-only secrets.
+- [`ui-wow-and-a11y.md`](.kiro/steering/ui-wow-and-a11y.md) is included when editing `src/components/**`. It sets the effect budget (one full-screen canvas effect at a time, bounded particles) and the reduced-motion rule for all new animation.
 
-- the dark-fantasy theme, in-world naming and `lucide-react` as the only icon set;
-- zero `any`, `unknown` plus type guards at every boundary, and exhaustive `switch` on discriminated unions;
-- procedural Web Audio only, behind a typed `playSfx(name)` API with a mute toggle;
-- a playable offline fallback with zero API keys, and server-only secrets.
+### Agent Hooks
 
-Because steering is always on, every file Kiro wrote followed the same conventions without being reminded.
+- [`econ-guard.kiro.hook`](.kiro/hooks/econ-guard.kiro.hook) fires on `fileSaved` for `src/**/*.ts*`. It checks for zero `any`, confirms the economics formulas are intact (LTV, LTV:CAC with a zero-CAC sentinel, runway with an "undying" case, constant-elasticity demand, no `Math.random` or `Date.now` in the engine) and re-runs type-check and tests.
+- [`a11y-motion-guard.kiro.hook`](.kiro/hooks/a11y-motion-guard.kiro.hook) fires on saves of components, `globals.css` and audio files. It checks that new animation honors `prefers-reduced-motion`, the effect budget holds, new sounds are procedural and typed, and lint and type-check pass.
 
-### Agent Hooks: Econ Guard
+### MCP: economics tools for the agent
 
-[`.kiro/hooks/econ-guard.kiro.hook`](.kiro/hooks/econ-guard.kiro.hook) fires on `fileSaved` for `src/**/*.ts*`. Each time a TypeScript file is saved, the agent checks that:
+[`tools/necromancer-mcp/server.mjs`](tools/necromancer-mcp/server.mjs) is a dependency-free stdio MCP server (JSON-RPC 2.0) with four tools: `ltv`, `cac_ratio`, `runway` and `price_elasticity`. It is registered in [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json), so Kiro can check unit-economics math while balancing the game. `tools/necromancer-mcp/server.test.ts` runs in `npm test`, drives the server over stdio and compares every answer with `src/lib/economics`.
 
-1. the file contains zero `any`, `@ts-ignore` or `@ts-expect-error`;
-2. the economics formulas are intact (LTV = ARPU x gross margin / churn, LTV:CAC with a safe zero-CAC sentinel, runway = cash / net burn with an "undying" case, constant-elasticity demand), and nothing in the engine uses `Math.random` or `Date.now`;
-3. `npx tsc --noEmit` and `npm test` still pass.
+### Vibe coding
 
-The game's whole educational value depends on correct math, so the hook keeps it correct as the code changes.
+The wow layer (ember canvas, soul-burst rituals, resurrection effects, heartbeat HUD, share card) was built by describing the feeling we wanted and iterating in conversation. Steering and the hooks kept those experiments inside the theme, the effect budget and the accessibility rules.
+
+### Hackathon categories
+
+- **Resurrection:** the whole premise. You bring a dying startup back from the dead, and a boss victory or a full recovery triggers a resurrection ritual with its own sound and visuals.
+- **Costume Contest:** the dark-fantasy war room (candlelit palette, serif display type, embers, relics, a collectible Founder Card) hides real business terms behind in-world names, with the real term always shown.
+- **Best Startup Project:** it teaches LTV, CAC, churn, elasticity and runway with tested formulas, a "Why did that happen?" explainer, knowledge checks, a next-move coach and a Post-Mortem with lessons learned.
 
 ## Project layout
 
@@ -107,7 +111,8 @@ src/lib/game/            types, reducer, simulateTurn, bosses, persistence, vali
 src/lib/audio/           Web Audio engine and sound recipes
 src/lib/ai/enrich.ts     optional server-side narrative enrichment
 src/data/                classes, events, grimoire, relics, rituals, bosses, dilemmas
-.kiro/                   specs, steering, hooks
+.kiro/                   specs, steering, hooks, settings (MCP)
+tools/necromancer-mcp/   stdio MCP server for the economics formulas
 ```
 
 ## License

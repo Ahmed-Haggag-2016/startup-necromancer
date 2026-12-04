@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "necromancer-economics": {
+      "command": "node",
+      "args": ["tools/necromancer-mcp/server.mjs"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": ["ltv", "cac_ratio", "runway", "price_elasticity"]
+    }
+  }
+}
