@@ -29,13 +29,14 @@ export interface FounderVitals {
 /**
  * Founder face from live vitals. Priority: bankrupt, panicked (runway under 3 months or
  * sanity under 35%), scheming (dragging a control), triumphant (cash flow positive,
- * LTV:CAC of 3 or more, or a combo), calm.
+ * or LTV:CAC of 3 or more or a combo while cash flow is not negative), calm. A losing month never looks triumphant.
  */
 export function founderExpression(v: FounderVitals): Expression {
   if (v.bankrupt) return "defeated";
   const months = runwayMonths(v.runway);
   if (months < PANIC_RUNWAY_MONTHS || v.sanity < PANIC_SANITY) return "panicked";
   if (v.interacting) return "scheming";
+  if (v.cashFlow < 0) return "calm";
   if (v.cashFlow > 0 || v.ltvToCac >= TRIUMPH_LTV_CAC || v.comboStreak >= 2) return "triumphant";
   return "calm";
 }
