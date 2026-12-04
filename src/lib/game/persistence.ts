@@ -96,6 +96,7 @@ export function parseSave(raw: unknown): GameState | null {
   if (!phase) return null;
   if (raw.mode !== "offline" && raw.mode !== "oracle") return null;
   if (typeof raw.isDemo !== "boolean") return null;
+  if (raw.guided !== undefined && typeof raw.guided !== "boolean") return null;
   return {
     version: 1,
     seed: raw.seed,
@@ -112,6 +113,7 @@ export function parseSave(raw: unknown): GameState | null {
     phase,
     mode: raw.mode,
     isDemo: raw.isDemo,
+    guided: raw.guided ?? true,
   };
 }
 

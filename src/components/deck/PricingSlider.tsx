@@ -10,16 +10,17 @@ export interface PricingSliderProps {
   readonly venture: Venture;
   readonly price: number;
   readonly onChange: (price: number) => void;
+  readonly highlight?: boolean;
 }
 
-export function PricingSlider({ venture, price, onChange }: PricingSliderProps) {
+export function PricingSlider({ venture, price, onChange, highlight = false }: PricingSliderProps) {
   const min = venture.refPrice * Math.max(0.5, PRICE_MIN_FACTOR);
   const max = venture.refPrice * Math.min(2, PRICE_MAX_FACTOR);
   const step = Math.max(0.5, Math.round(venture.refPrice / 60));
   const p = previewPrice(venture, price);
   const up = p.demandChangePct >= 0;
   return (
-    <fieldset className="space-y-2">
+    <fieldset className={`space-y-2 rounded p-2 ${highlight ? "guide-pulse" : ""}`}>
       <legend className="font-display text-lg text-amber-200">
         <Tooltip term="Pricing and price elasticity">Pricing Alchemy</Tooltip>
       </legend>

@@ -51,6 +51,7 @@ export function createInitialState(classId: ClassId, seed: number): GameState {
     phase: { kind: "start" },
     mode: "offline",
     isDemo: false,
+    guided: true,
   };
 }
 
@@ -73,6 +74,7 @@ export function createDemoState(): GameState {
     ...createInitialState("ghostSaas", DEMO_SEED),
     phase: { kind: "planning" },
     isDemo: true,
+    guided: false,
   };
   for (let i = 0; i < 2; i++) {
     const decision = defaultDecision(state.venture);
@@ -114,10 +116,12 @@ export function reducer(state: GameState, action: Action): GameState {
       };
     case "START_DEMO":
       return createDemoState();
+    case "SET_GUIDED":
+      return { ...state, guided: action.guided };
     case "CONTINUE":
       return action.state;
     case "REPLAY":
-      return initialState();
+      return { ...initialState(), guided: state.guided };
     case "TURN_RESOLVED": {
       if (state.phase.kind !== "planning") return state;
       const r = action.response.result;

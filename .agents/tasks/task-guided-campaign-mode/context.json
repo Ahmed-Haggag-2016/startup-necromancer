@@ -1,0 +1,16 @@
+{
+  "project_type": "Next.js 15.5 App Router game (Startup Necromancer), React 19, Tailwind v4, Vitest 3",
+  "language": "TypeScript strict, zero any (eslint no-explicit-any=error)",
+  "build_system": "npm",
+  "test_framework": "vitest (src/**/*.test.ts[x]); render smoke tests in src/components/render.test.tsx use renderToStaticMarkup",
+  "build_command": "npm run build",
+  "test_command": "npm test",
+  "verification_instructions": "npm run lint && npx tsc --noEmit && npm test && npm run build, all must pass",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "npm install (already installed)",
+  "environment_constraints": "Open network. Cannot push; commit locally on branch feat/guided-campaign-mode.",
+  "contribution_requirements": ".kiro/steering/necromancer-rules.md: dark-fantasy theme, lucide-react only, no any, WCAG AA, prefers-reduced-motion, real business term must stay visible, economics formulas untouched. Spec docs in .kiro/specs/startup-necromancer/ should be updated.",
+  "key_patterns": "Reducer in src/lib/game/reducer.ts; GameState in types.ts; save validated by parseSave in persistence.ts (unknown input); CommandDeck remounted with key=month; styles in components/ui/styles.ts; animations in app/globals.css",
+  "relevant_files": ["src/components/GameRoot.tsx","src/components/deck/*.tsx","src/components/hud/TopBar.tsx","src/components/hud/TreasuryPanel.tsx","src/components/stage/PlanningOverview.tsx","src/lib/game/{types,reducer,persistence,validate,preview}.ts","src/app/globals.css","src/components/render.test.tsx","src/lib/game/game.test.ts"],
+  "directory_structure": "src/components/{boss,codex,deck,end,hud,stage,start,ui}, src/lib/{economics,game,audio,ai}, src/data"
+}

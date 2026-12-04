@@ -184,7 +184,7 @@ export function GameRoot() {
 
   return (
     <ShakeLayer trigger={shake} className="min-h-screen">
-      <TopBar state={state} onOpenCodex={() => setCodexOpen(true)} />
+      <TopBar state={state} onOpenCodex={() => setCodexOpen(true)} onToggleGuided={() => dispatch({ kind: "SET_GUIDED", guided: !state.guided })} />
       <main className={`mx-auto grid max-w-7xl gap-4 p-4 ${showDeck ? "lg:grid-cols-[22rem_1fr]" : ""}`}>
         {showDeck ? <CommandDeck key={state.month} state={state} busy={busy} onResolve={onResolve} /> : null}
         <div className="min-w-0">{stage}</div>

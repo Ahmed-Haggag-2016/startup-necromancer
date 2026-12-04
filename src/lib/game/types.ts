@@ -299,11 +299,14 @@ export interface GameState {
   readonly phase: GamePhase;
   readonly mode: ContentMode;
   readonly isDemo: boolean;
+  /** Guided Campaign Mode: unlock controls progressively. False means Full Sandbox. */
+  readonly guided: boolean;
 }
 
 export type Action =
   | { readonly kind: "START_GAME"; readonly classId: ClassId; readonly seed: number }
   | { readonly kind: "START_DEMO" }
+  | { readonly kind: "SET_GUIDED"; readonly guided: boolean }
   | { readonly kind: "CONTINUE"; readonly state: GameState }
   | { readonly kind: "TURN_RESOLVED"; readonly response: TurnResponse }
   | { readonly kind: "DISMISS_REPORT" }

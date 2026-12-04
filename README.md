@@ -12,6 +12,8 @@ Resurrect a dying startup in 12 months. Startup Necromancer is a dark-fantasy RP
 6. Open the **Codex of Mastery** any time to see relics, six-pillar Business IQ progress and the real-world formulas.
 7. Finish with a **Post-Mortem Autopsy**, a chart of your run and a collectible **Founder Card**.
 
+**Guided Mode** is ON by default: months 1-3 teach pricing and cash survival, months 4-6 unlock Product R&D and Marketing, months 7-12 unlock Team Wellness, Debt Banishment and Dark Rituals, with an Advisor Whisper banner explaining each step. Use the top bar toggle to switch to **Full Sandbox** at any time.
+
 Judges: click **Quick Judge Demo (Boss Fight Ready)** on the start screen. It drops you at month 3, one click from the first boss.
 
 In-world terms map to real ones: Soul Income is revenue, Life Drain is net burn, Days Until Final Death is runway, Lifeline Mana is cash. Tooltips and subtitles show the real term.

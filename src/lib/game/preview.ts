@@ -36,6 +36,7 @@ export function previewPrice(v: Venture, price: number): PricePreview {
 
 export interface Vitals {
   readonly lifeDrain: number;
+  readonly netCashFlow: number;
   readonly runway: RunwayValue;
   readonly ltvToCac: number;
 }
@@ -45,6 +46,7 @@ export function vitals(v: Venture, last: TurnResult | undefined): Vitals {
   if (last) {
     return {
       lifeDrain: last.metrics.lifeDrain,
+      netCashFlow: last.metrics.netCashFlow,
       runway: runway(v.cash, last.metrics.lifeDrain),
       ltvToCac: last.metrics.ltvToCac,
     };
@@ -60,6 +62,7 @@ export function vitals(v: Venture, last: TurnResult | undefined): Vitals {
   });
   return {
     lifeDrain: lifeDrain(net),
+    netCashFlow: net,
     runway: runway(v.cash, lifeDrain(net)),
     ltvToCac: ltvToCac(ltv(v.price, v.grossMargin, churn), v.cac),
   };

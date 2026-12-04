@@ -465,3 +465,9 @@ Single route `src/app/page.tsx` renders `<GameRoot/>`. Layout at desktop width (
 - **Determinism vs AI:** AI only changes text, so judge-visible numbers never depend on API availability.
 - **Fonts:** `next/font/google` needs network at build; fall back to system fonts if fetch fails in CI.
 - **Balance:** class presets are first-pass; the demo preset and a smoke simulation test (each class survives 12 months with a sensible strategy) guard against unwinnable setups.
+
+## 10. Guided Campaign Mode
+
+- `GameState.guided: boolean` and action `SET_GUIDED`. New games and START_GAME set `guided: true`; `createDemoState` sets `false`. `parseSave` treats a missing `guided` as `true` and rejects non-booleans.
+- `src/lib/game/guide.ts` is pure: `stageForMonth` (1-3, 4-6, 7-12), `effectiveStage` (sandbox is always stage 3), `isChannelUnlocked`, `ritualsUnlocked`, lock badge texts and `advisorGuide`, which returns the whisper text and the control to highlight.
+- UI: `AdvisorWhisper` and `LockedPanel` in `components/deck/`; `CommandDeck` tracks which controls were touched; `.guide-pulse` in `globals.css` with a static ring under reduced motion. `Vitals` gains `netCashFlow` (additive, formulas untouched).
